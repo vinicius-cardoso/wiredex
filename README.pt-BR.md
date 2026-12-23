@@ -77,6 +77,7 @@ mal. O Wiredex responde tudo a partir de uma única fonte estruturada e pesquis�
 | 🌎 **Idiomas** | English e Português (Brasil). |
 | ⚙️ **Configurações do workspace** | Uma página para as escolhas do workspace, guardadas no servidor: com o que o estoque mínimo é comparado e o seu padrão, o **prefixo dos códigos curtos**, como **datas e números** são escritos, e por quanto tempo a **lixeira** guarda as coisas antes que uma limpeza noturna as exclua. |
 | 🏷️ **Versão na tela** | O rodapé mostra a versão e o commit em execução (`Wiredex v0.4.2 · a1b2c3d`) e avisa quando uma aba antiga está desatualizada. |
+| 📸 **Plugin do Claude** | Envie ao Claude fotos, um áudio ou um vídeo das suas peças e ele as cadastra, com estoque, local e foto. Veja [integrations/claude](integrations/claude/README.md). |
 | 📱 **Mobile (planejado)** | App em React Native que compartilha o cliente da API, as traduções e os tokens de design, com leitura de QR de compartimentos e placas. |
 
 ## Roadmap

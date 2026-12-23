@@ -15,6 +15,7 @@ documents win over this file when they disagree; fix whichever is wrong.
 | `apps/web` | React 19 + TypeScript + Vite + Tailwind v4, TanStack Router and Query |
 | `packages/api-client` | Typed client **generated** from the API's OpenAPI schema (ADR 0010) |
 | `packages/i18n` | EN and PT-BR messages, shared by web and (later) mobile |
+| `integrations/claude` | Claude Code plugin: MCP server and skill that register parts from photos, audio and video |
 | `e2e` | Playwright journeys against the real API, database and production web build |
 | `deploy` | Compose file, Caddy site, deploy, backup and server setup scripts |
 

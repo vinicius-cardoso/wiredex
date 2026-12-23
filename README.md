@@ -77,6 +77,7 @@ badly. Wiredex answers all of it from one searchable, structured source.
 | 🌎 **Languages** | English and Português (Brasil). |
 | ⚙️ **Workspace settings** | One page for the workspace's choices, kept on the server: what a minimum stock is compared against and its default, the **prefix of short codes**, how **dates and numbers** are written, and how long the **trash** keeps things before a nightly sweep deletes them. |
 | 🏷️ **Version on screen** | The footer shows the running version and commit (`Wiredex v0.4.2 · a1b2c3d`) and warns when a stale tab is out of date. |
+| 📸 **Claude plugin** | Send Claude photos, a voice note or a video of your parts and it registers them, with their stock, location and photo. See [integrations/claude](integrations/claude/README.md). |
 | 📱 **Mobile (planned)** | React Native app sharing the API client, translations and design tokens, with QR scanning of bins and boards. |
 
 ## Roadmap
