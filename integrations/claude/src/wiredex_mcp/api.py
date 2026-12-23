@@ -43,6 +43,9 @@ class Api:
     def put(self, path: str, body: Json) -> Any:
         return self._send("PUT", path, json=body)
 
+    def delete(self, path: str) -> None:
+        self._send("DELETE", path)
+
     def upload(self, fields: dict[str, str], name: str, data: bytes) -> Any:
         return self._send("POST", "/files/attachments", data=fields, files={"file": (name, data)})
 
@@ -57,7 +60,7 @@ class Api:
             raise NotLoggedInError
         if response.is_error:
             raise WiredexError(_reason(response))
-        return response.json()
+        return response.json() if response.content else None
 
 
 class Tree:
@@ -66,6 +69,9 @@ class Tree:
     def __init__(self, nodes: list[Json], kind: str) -> None:
         self._nodes = {node["id"]: node for node in nodes}
         self._kind = kind
+
+    def nodes(self) -> list[Json]:
+        return list(self._nodes.values())
 
     def path(self, node_id: str) -> str:
         names: list[str] = []

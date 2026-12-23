@@ -1,19 +1,14 @@
-"""The tools Claude gets. They add and correct; none deletes, which stays in the app."""
+"""The tools for parts and stock, and the entry point. No tool deletes a part."""
 
-import functools
-from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
 
-from mcp.server import MCPServer
-from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel
 
-from wiredex_mcp import media
+from wiredex_mcp import media, projects
 from wiredex_mcp.api import Api, Json, Tree, WiredexError, split_path
-from wiredex_mcp.session import NotLoggedInError, base_url, load_token
-
-server = MCPServer("wiredex", instructions="Registers parts and boards in the owner's Wiredex.")
+from wiredex_mcp.app import api, categories, locations, server, tool
+from wiredex_mcp.session import NotLoggedInError, base_url
 
 type Values = dict[str, str | bool | None]
 type FileKind = Literal["image", "datasheet", "pinout_diagram", "schematic", "other"]
@@ -32,34 +27,6 @@ class Pin(BaseModel):
     type: Literal["power", "ground", "io", "input", "output", "analog", "nc", "other"]
     functions: list[str] = []
     voltage: str | None = None
-
-
-def tool[**P, R](function: Callable[P, R]) -> Callable[P, R]:
-    """A tool whose expected failures reach Claude as sentences, not as a crash."""
-
-    @functools.wraps(function)
-    def run(*args: P.args, **kwargs: P.kwargs) -> R:
-        try:
-            return function(*args, **kwargs)
-        except (WiredexError, NotLoggedInError, media.MediaError) as error:
-            raise ToolError(str(error)) from error
-
-    server.tool()(run)
-    return run
-
-
-def api() -> Api:
-    # The token is read each time, so logging in again works without restarting Claude.
-    url = base_url()
-    return Api.connect(url, load_token(url))
-
-
-def _categories(wiredex: Api) -> Tree:
-    return Tree(wiredex.get("/catalog/categories"), "category")
-
-
-def _locations(wiredex: Api) -> Tree:
-    return Tree(wiredex.get("/inventory/locations"), "location")
 
 
 @tool
@@ -82,14 +49,14 @@ def bench_overview() -> Json:
     wiredex = api()
     return {
         "wiredex": base_url(),
-        "categories": _categories(wiredex).listing(
+        "categories": categories(wiredex).listing(
             lambda node: {
                 "parts": node["part_count"],
                 "units": node["tracked_individually_resolved"],
                 "mechanical": node["mechanical_resolved"],
             }
         ),
-        "locations": _locations(wiredex).listing(lambda node: {"code": node["code"]}),
+        "locations": locations(wiredex).listing(lambda node: {"code": node["code"]}),
     }
 
 
@@ -97,7 +64,7 @@ def bench_overview() -> Json:
 def category_fields(category: str) -> list[Json]:
     """The attributes parts in a category have: key, kind, unit, options, required."""
     wiredex = api()
-    found = _categories(wiredex).find(category)
+    found = categories(wiredex).find(category)
     schema = wiredex.get(f"/catalog/categories/{found['id']}/schema")
     keys = ("key", "label", "kind", "unit", "options", "required")
     return [{key: field[key] for key in keys} for field in schema["attributes"]]
@@ -115,10 +82,14 @@ def find_parts(text: str) -> Json:
 
 @tool
 def read_part(part_id: str) -> Json:
-    """One part with its attributes, stock per location and attachments."""
+    """One part with its attributes, pins, stock per location, boards and attachments."""
     wiredex = api()
+    part = wiredex.get(f"/catalog/parts/{part_id}")
+    tracked = part["tracked_individually"]
     return {
-        "part": wiredex.get(f"/catalog/parts/{part_id}"),
+        "part": part,
+        "pins": wiredex.get(f"/catalog/parts/{part_id}/pinout")["pins"],
+        "units": wiredex.get(f"/inventory/parts/{part_id}/units") if tracked else [],
         "stock": wiredex.get(f"/inventory/parts/{part_id}/stock"),
         "files": wiredex.get("/files/attachments", subject=f"part:{part_id}"),
     }
@@ -128,14 +99,14 @@ def read_part(part_id: str) -> Json:
 def create_location(path: str) -> Json:
     """Create a location by path, like `Lab / Cabinet A / Drawer 3`, with any missing parents."""
     wiredex = api()
-    return _grow(wiredex, _locations(wiredex), "/inventory/locations", path)
+    return _grow(wiredex, locations(wiredex), "/inventory/locations", path)
 
 
 @tool
 def create_category(path: str) -> Json:
     """Create a category by path, like `Sensors / Temperature`, with any missing parents."""
     wiredex = api()
-    return _grow(wiredex, _categories(wiredex), "/catalog/categories", path)
+    return _grow(wiredex, categories(wiredex), "/catalog/categories", path)
 
 
 def _grow(wiredex: Api, tree: Tree, endpoint: str, path: str) -> Json:
@@ -166,7 +137,7 @@ def define_field(
 ) -> Json:
     """Add an attribute to a category; its children inherit it. Numbers take an SI unit."""
     wiredex = api()
-    found = _categories(wiredex).find(category)
+    found = categories(wiredex).find(category)
     body = {"key": key, "label": label, "kind": kind, "unit": unit, "options": options or []}
     created: Json = wiredex.post(f"/catalog/categories/{found['id']}/attributes", body)
     return created
@@ -198,7 +169,7 @@ def register_part(
         _refuse_same_name(wiredex, name)
     body: Json = {
         "part": {
-            "category_id": _categories(wiredex).find(category)["id"],
+            "category_id": categories(wiredex).find(category)["id"],
             "name": name,
             "manufacturer": manufacturer,
             "mpn": mpn,
@@ -227,7 +198,7 @@ def _stock(wiredex: Api, location: str | None, quantity: int | None) -> Json | N
         return None
     if location is None or quantity is None:
         raise WiredexError("Give both the location and the quantity, or neither")
-    return {"location_id": _locations(wiredex).find(location)["id"], "quantity": quantity}
+    return {"location_id": locations(wiredex).find(location)["id"], "quantity": quantity}
 
 
 def _add_photos(
@@ -280,7 +251,7 @@ def add_stock(
     if (quantity is None) == (not units):
         raise WiredexError("Give either a quantity or units")
     wiredex = api()
-    body: Json = {"part_id": part_id, "location_id": _locations(wiredex).find(location)["id"]}
+    body: Json = {"part_id": part_id, "location_id": locations(wiredex).find(location)["id"]}
     if units:
         body["units"] = [unit.model_dump() for unit in units]
         received: Json = wiredex.post("/inventory/units", body)
@@ -294,6 +265,45 @@ def label_unit(unit_id: str, serial: str | None = None, mac: str | None = None) 
     """Set the serial and MAC of one board. Both are replaced, so give both when it has both."""
     relabelled: Json = api().patch(f"/inventory/units/{unit_id}", {"serial": serial, "mac": mac})
     return relabelled
+
+
+@tool
+def remove_stock(
+    part_id: str,
+    location: str,
+    quantity: int,
+    reason: Literal["damaged", "lost", "correction"],
+    note: str,
+) -> Json:
+    """Take parts out of stock outside a project: burned, lost, given away, used up.
+
+    Confirm with the owner first. Say what happened in the note, and use `correction` when it
+    was neither damaged nor lost. For parts that go into a project use reserve_parts and
+    mark_built, and for a board tracked as a unit use retire_unit.
+    """
+    if quantity < 1:
+        raise WiredexError("Give how many to remove, at least 1")
+    wiredex = api()
+    if wiredex.get(f"/catalog/parts/{part_id}")["tracked_individually"]:
+        raise WiredexError("That part is tracked board by board: use retire_unit")
+    place = locations(wiredex).find(location)["id"]
+    lots = wiredex.get(f"/inventory/parts/{part_id}/stock")["breakdown"]
+    lot = next((lot for lot in lots if lot["location"]["id"] == place), None)
+    if lot is None or lot["available"] < quantity:
+        free = lot["available"] if lot else 0
+        raise WiredexError(f"Only {free} available there; what a project reserved doesn't count")
+    # The API takes a recount, not a difference.
+    counted = lot["on_hand"] - quantity
+    body = {"part_id": part_id, "location_id": place, "counted": counted}
+    left: Json = wiredex.post("/inventory/adjust", body | {"reason": reason, "note": note})
+    return left
+
+
+@tool
+def retire_unit(unit_id: str, reason: Literal["damaged", "lost"]) -> Json:
+    """Take one tracked board out of stock: burned or lost. Confirm with the owner first."""
+    retired: Json = api().post(f"/inventory/units/{unit_id}/retire", {"reason": reason})
+    return retired
 
 
 @tool
@@ -317,7 +327,7 @@ def correct_part(
     body |= {key: value for key, value in given.items() if value is not None}
     body["attributes"] = {key: value for key, value in values.items() if value is not None}
     if category is not None:
-        body["category_id"] = _categories(wiredex).find(category)["id"]
+        body["category_id"] = categories(wiredex).find(category)["id"]
     corrected: Json = wiredex.patch(f"/catalog/parts/{part_id}", body)
     return corrected
 
@@ -333,4 +343,6 @@ def set_pinout(part_id: str, pins: list[Pin]) -> Json:
 
 
 def main() -> None:
+    # Importing the module is what registers its tools.
+    assert projects  # noqa: S101
     server.run("stdio")

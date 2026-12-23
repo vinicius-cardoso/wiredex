@@ -1,7 +1,7 @@
 {
   "name": "wiredex",
-  "version": "0.1.0",
-  "description": "Register parts and boards in Wiredex from photos, voice notes and videos.",
+  "version": "0.2.0",
+  "description": "Register parts in Wiredex from photos, voice notes and videos, and plan, build and wire projects from what is in stock.",
   "license": "GPL-3.0-only",
   "mcpServers": {
     "wiredex": {
