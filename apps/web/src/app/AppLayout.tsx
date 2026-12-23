@@ -6,13 +6,14 @@ import { QuickAddProvider, useQuickAdd } from "../features/inventory/intake/Quic
 import { isMac, PaletteProvider, usePalette } from "../features/palette/PaletteProvider";
 import { VersionBadge } from "../features/system/VersionBadge";
 import { TourProvider } from "../features/tour/TourProvider";
+import { SECTION_SLUGS } from "../features/workshop/workshop";
 import { LanguageSwitcher } from "../shared/i18n/LanguageSwitcher";
 import { ThemeSwitcher } from "../shared/theme/ThemeSwitcher";
 import { iconButton, PlusIcon, SearchIcon } from "../shared/ui/icons";
 import { Logo } from "./Logo";
 
 const navLink =
-  "rounded-md px-2 py-1.5 text-muted hover:bg-surface-2 data-[status=active]:bg-surface-2 data-[status=active]:font-semibold data-[status=active]:text-primary";
+  "rounded-md px-1.5 py-1.5 text-muted 2xl:px-2 hover:bg-surface-2 data-[status=active]:bg-surface-2 data-[status=active]:font-semibold data-[status=active]:text-primary";
 
 export function AppLayout() {
   const { t } = useTranslation();
@@ -63,6 +64,16 @@ export function AppLayout() {
                     <Link to="/units" data-tour="nav-units" className={navLink}>
                       {t("nav.units")}
                     </Link>
+                    {SECTION_SLUGS.map((section) => (
+                      <Link
+                        key={section}
+                        to="/workshop/$section"
+                        params={{ section }}
+                        className={navLink}
+                      >
+                        {t(`nav.${section}`)}
+                      </Link>
+                    ))}
                     <Link to="/projects" data-tour="nav-projects" className={navLink}>
                       {t("nav.projects")}
                     </Link>

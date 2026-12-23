@@ -63,6 +63,7 @@ badly. Wiredex answers all of it from one searchable, structured source.
 | --- | --- |
 | 🧩 **Parts catalog** | Part definitions with manufacturer, MPN, package and typed attributes per category (resistance, tolerance, flash, I²C address…). Engineering notation (`4k7`, `100n`) is normalized to SI units, so parametric search works. A category says whether its parts are **electronic or mechanical**: bolts and inserts have no pinout, are never wired, and filter apart from resistors. |
 | 📦 **Inventory** | Nested locations (room → cabinet → drawer → bin) with human-readable **short codes** (`WX-L-0007`) you can search for. Stock is kept in an append-only **ledger** of receive, move, reserve, consume and return movements, with on-hand, reserved and available always correct. Boards that matter individually are tracked as **units**. A part or a whole category can set a **minimum stock**, and the **reorder list** shows what fell below it. |
+| 🧰 **Tools, supplies & machines** | Three tabs apart from the parts, for what you work with rather than build with. A tool and a machine are never reserved or consumed; a **supply** (solder, glue, tape) is used up and restocked. Each has its place, photos and manuals, and says whether it is **yours or at the company**. |
 | 🛠️ **Projects & revisions** | Projects evolve through revisions (breadboard → perfboard → PCB). Each revision has its own BOM, wiring and firmware line. Moving a revision to *Reserved* reserves stock, *Built* consumes it, and *Dismantled* returns it. |
 | 🧾 **Bill of materials** | Designators (`R1–R4`), quantities, notes and a live shortage report against available stock. |
 | 🔌 **Pinouts** | Structured pin tables per part: number, label, type, alternate functions (`ADC1_CH6`, `SDA`) and voltage level. |
@@ -240,6 +241,7 @@ flowchart TB
     INV[inventory]
     PRJ[projects]
     FW[firmware]
+    WS[workshop]
     FIL[files]
     subgraph across["across modules · v0.8"]
       TR[trash]
@@ -252,6 +254,7 @@ flowchart TB
   INV --> CAT
   FW -->|flashed on unit| INV
   FW -->|runs on revision| PRJ
+  WS --> INV
   CAT --> FIL
   across --> CAT & INV & PRJ & FW
   api --> DB[(PostgreSQL · RLS per workspace · history triggers)]
@@ -301,6 +304,7 @@ wiredex/
 │   │   │   ├── catalog/
 │   │   │   ├── inventory/
 │   │   │   ├── projects/
+│   │   │   ├── workshop/     # tools, supplies and machines, which are not parts
 │   │   │   ├── firmware/
 │   │   │   ├── files/
 │   │   │   ├── trash/        # the trash across catalog, inventory, projects and firmware

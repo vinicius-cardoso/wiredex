@@ -14,7 +14,10 @@
     "firmware": "Firmware",
     "activity": "Atividade",
     "trash": "Lixeira",
-    "reorder": "Reposição"
+    "reorder": "Reposição",
+    "tools": "Ferramentas",
+    "supplies": "Insumos",
+    "machines": "Máquinas"
   },
   "dashboard": {
     "title": "Painel",
@@ -2337,5 +2340,87 @@
     "notice_other": "{{count}} peças estão abaixo do estoque mínimo.",
     "open": "Ver a lista de reposição",
     "fromWorkspace": "padrão do workspace"
+  },
+  "workshop": {
+    "tools": {
+      "title": "Ferramentas",
+      "intro": "O que você usa com as mãos. Uma ferramenta nunca é reservada nem consumida.",
+      "new": "Nova ferramenta",
+      "newTitle": "Nova ferramenta",
+      "empty": "Nenhuma ferramenta ainda.",
+      "back": "Voltar para ferramentas"
+    },
+    "supplies": {
+      "title": "Insumos",
+      "intro": "O que acaba com o uso: estanho, cola, fita, fluxo.",
+      "new": "Novo insumo",
+      "newTitle": "Novo insumo",
+      "empty": "Nenhum insumo ainda.",
+      "back": "Voltar para insumos"
+    },
+    "machines": {
+      "title": "Máquinas",
+      "intro": "Impressoras, cortadoras, multímetros e fontes, suas ou da empresa.",
+      "new": "Nova máquina",
+      "newTitle": "Nova máquina",
+      "empty": "Nenhuma máquina ainda.",
+      "back": "Voltar para máquinas"
+    },
+    "sections": {
+      "tool": "Ferramentas",
+      "supply": "Insumos",
+      "machine": "Máquinas"
+    },
+    "access": {
+      "owned": "Meu",
+      "company": "Na empresa"
+    },
+    "list": {
+      "search": "Buscar",
+      "searchPlaceholder": "Nome, marca, modelo ou notas",
+      "access": "De quem",
+      "anyAccess": "Todos",
+      "loading": "Carregando…",
+      "error": "Não foi possível carregar a lista. Tente de novo.",
+      "noMatches": "Nada corresponde a esses filtros.",
+      "name": "Nome",
+      "model": "Marca e modelo",
+      "quantity": "Quantidade",
+      "location": "Local",
+      "noLocation": "Sem lugar ainda"
+    },
+    "form": {
+      "section": "Seção",
+      "name": "Nome",
+      "brand": "Marca",
+      "model": "Modelo",
+      "quantity": "Quantidade",
+      "location": "Local",
+      "access": "De quem",
+      "notes": "Notas",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "cancel": "Cancelar",
+      "nameRequired": "Dê um nome.",
+      "tooLong": "No máximo {{max}} caracteres.",
+      "quantityInvalid": "Um número inteiro de 0 a 1.000.000.",
+      "error": "Não foi possível salvar. Confira os campos e tente de novo."
+    },
+    "page": {
+      "about": "Sobre",
+      "loading": "Carregando…",
+      "error": "Não foi possível carregar. Pode ter sido excluído.",
+      "edit": "Editar",
+      "delete": "Excluir",
+      "deleteQuestion": "Excluir {{name}} de vez? Não vai para a lixeira.",
+      "deleteConfirm": "Excluir de vez",
+      "deleteCancel": "Manter",
+      "deleteError": "Não foi possível excluir. Tente de novo."
+    },
+    "count": {
+      "use": "Usar um {{name}}",
+      "restock": "Adicionar um {{name}}",
+      "error": "Não foi possível mudar a quantidade. Tente de novo."
+    }
   }
 }

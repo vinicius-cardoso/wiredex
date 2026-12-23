@@ -14,7 +14,10 @@
     "firmware": "Firmware",
     "activity": "Activity",
     "trash": "Trash",
-    "reorder": "Reorder"
+    "reorder": "Reorder",
+    "tools": "Tools",
+    "supplies": "Supplies",
+    "machines": "Machines"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -2337,5 +2340,87 @@
     "notice_other": "{{count}} parts are below their minimum stock.",
     "open": "See the reorder list",
     "fromWorkspace": "workspace default"
+  },
+  "workshop": {
+    "tools": {
+      "title": "Tools",
+      "intro": "What you work with by hand. A tool is never reserved or used up.",
+      "new": "New tool",
+      "newTitle": "New tool",
+      "empty": "No tools yet.",
+      "back": "Back to tools"
+    },
+    "supplies": {
+      "title": "Supplies",
+      "intro": "What runs out as you work: solder, glue, tape, flux.",
+      "new": "New supply",
+      "newTitle": "New supply",
+      "empty": "No supplies yet.",
+      "back": "Back to supplies"
+    },
+    "machines": {
+      "title": "Machines",
+      "intro": "Printers, cutters, meters and power supplies, yours or at the company.",
+      "new": "New machine",
+      "newTitle": "New machine",
+      "empty": "No machines yet.",
+      "back": "Back to machines"
+    },
+    "sections": {
+      "tool": "Tools",
+      "supply": "Supplies",
+      "machine": "Machines"
+    },
+    "access": {
+      "owned": "Mine",
+      "company": "At the company"
+    },
+    "list": {
+      "search": "Search",
+      "searchPlaceholder": "Name, brand, model or notes",
+      "access": "Whose",
+      "anyAccess": "All",
+      "loading": "Loading…",
+      "error": "Could not load the list. Try again.",
+      "noMatches": "Nothing matches these filters.",
+      "name": "Name",
+      "model": "Brand and model",
+      "quantity": "Quantity",
+      "location": "Location",
+      "noLocation": "No place yet"
+    },
+    "form": {
+      "section": "Section",
+      "name": "Name",
+      "brand": "Brand",
+      "model": "Model",
+      "quantity": "Quantity",
+      "location": "Location",
+      "access": "Whose",
+      "notes": "Notes",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "nameRequired": "Give it a name.",
+      "tooLong": "At most {{max}} characters.",
+      "quantityInvalid": "A whole number from 0 to 1,000,000.",
+      "error": "Could not save it. Check the fields and try again."
+    },
+    "page": {
+      "about": "About",
+      "loading": "Loading…",
+      "error": "Could not load it. It may have been deleted.",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteQuestion": "Delete {{name}} for good? It doesn't go to the trash.",
+      "deleteConfirm": "Delete for good",
+      "deleteCancel": "Keep it",
+      "deleteError": "Could not delete it. Try again."
+    },
+    "count": {
+      "use": "Use one {{name}}",
+      "restock": "Add one {{name}}",
+      "error": "Could not change the quantity. Try again."
+    }
   }
 }

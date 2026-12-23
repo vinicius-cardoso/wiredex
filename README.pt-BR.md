@@ -63,6 +63,7 @@ mal. O Wiredex responde tudo a partir de uma única fonte estruturada e pesquis�
 | --- | --- |
 | 🧩 **Catálogo de peças** | Definições de peças com fabricante, MPN, encapsulamento e atributos tipados por categoria (resistência, tolerância, flash, endereço I²C…). A notação de engenharia (`4k7`, `100n`) é normalizada para unidades do SI, então a busca paramétrica funciona. Uma categoria diz se as suas peças são **eletrônicas ou mecânicas**: parafusos e insertos não têm pinagem, nunca são ligados e são filtrados à parte dos resistores. |
 | 📦 **Estoque** | Locais aninhados (sala → armário → gaveta → compartimento) com **códigos curtos** legíveis (`WX-L-0007`) que você pode buscar. O estoque fica em um **livro-razão** só de acréscimo, com movimentos de recebimento, mudança de local, reserva, consumo e devolução, e os saldos em estoque, reservado e disponível estão sempre corretos. As placas que importam individualmente são rastreadas como **unidades**. Uma peça ou uma categoria inteira pode definir um **estoque mínimo**, e a **lista de reposição** mostra o que ficou abaixo dele. |
+| 🧰 **Ferramentas, insumos e máquinas** | Três abas separadas das peças, para aquilo com que você trabalha, e não o que você monta. Ferramentas e máquinas nunca são reservadas nem consumidas; um **insumo** (estanho, cola, fita) é usado e reposto. Cada item tem seu lugar, fotos e manuais, e diz se é **seu ou da empresa**. |
 | 🛠️ **Projetos e revisões** | Os projetos evoluem por revisões (protoboard → placa perfurada → PCB). Cada revisão tem sua própria lista de materiais, fiação e linha de firmware. Passar uma revisão para *Reservada* reserva o estoque, *Montada* o consome e *Desmontada* o devolve. |
 | 🧾 **Lista de materiais** | Designadores (`R1–R4`), quantidades, observações e um relatório de faltas ao vivo contra o estoque disponível. |
 | 🔌 **Pinagens** | Tabelas de pinos estruturadas por peça: número, rótulo, tipo, funções alternativas (`ADC1_CH6`, `SDA`) e nível de tensão. |
@@ -240,6 +241,7 @@ flowchart TB
     INV[inventory]
     PRJ[projects]
     FW[firmware]
+    WS[workshop]
     FIL[files]
     subgraph across["entre módulos · v0.8"]
       TR[trash]
@@ -252,6 +254,7 @@ flowchart TB
   INV --> CAT
   FW -->|gravado na unidade| INV
   FW -->|roda na revisão| PRJ
+  WS --> INV
   CAT --> FIL
   across --> CAT & INV & PRJ & FW
   api --> DB[(PostgreSQL · RLS por workspace · triggers de histórico)]
@@ -301,6 +304,7 @@ wiredex/
 │   │   │   ├── catalog/
 │   │   │   ├── inventory/
 │   │   │   ├── projects/
+│   │   │   ├── workshop/     # ferramentas, insumos e máquinas, que não são peças
 │   │   │   ├── firmware/
 │   │   │   ├── files/
 │   │   │   ├── trash/        # a lixeira de catalog, inventory, projects e firmware
