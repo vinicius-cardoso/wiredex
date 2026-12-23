@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.15.0](https://github.com/vinicius-cardoso/wiredex/compare/v1.14.0...v1.15.0) (2026-12-23)
+
+
+### Features
+
+* add a Claude Code plugin that registers parts from photos, audio and video ([51c3bc8](https://github.com/vinicius-cardoso/wiredex/commit/51c3bc895c58028e15e0ec1d80dd684bbb5058fd))
+* plan, wire and build projects from the Claude plugin ([541aaae](https://github.com/vinicius-cardoso/wiredex/commit/541aaae054c2893e263f1f29a384f63f211269dc))
+
+
+### Documentation
+
+* describe the Claude plugin ([b0f41db](https://github.com/vinicius-cardoso/wiredex/commit/b0f41db3bf2bf6b169f6bbeb36a04b64c101f26e))
+
+
+### Build System
+
+* **deps:** update packages with known vulnerabilities ([a921059](https://github.com/vinicius-cardoso/wiredex/commit/a921059e26b2a952d0764e86b1ed83e5a07af287))
+
+
+### Continuous Integration
+
+* check the Claude plugin ([54f585b](https://github.com/vinicius-cardoso/wiredex/commit/54f585b6f2e9858f9064f3db8fec4ebe07688c35))
+
 ## [1.14.0](https://github.com/vinicius-cardoso/wiredex/compare/v1.13.0...v1.14.0) (2026-10-11)
 
 
