@@ -1,0 +1,11 @@
+{
+  "name": "wiredex",
+  "owner": { "name": "Wiredex" },
+  "plugins": [
+    {
+      "name": "wiredex",
+      "source": "./",
+      "description": "Register parts and boards in Wiredex from photos, voice notes and videos."
+    }
+  ]
+}
