@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.0](https://github.com/vinicius-cardoso/wiredex/compare/v1.16.0...v1.17.0) (2026-12-23)
+
+
+### Features
+
+* **web:** count tools, supplies and machines on the dashboard ([1555f35](https://github.com/vinicius-cardoso/wiredex/commit/1555f3573e67a75e13c24eee0faa339130c2c7df))
+
 ## [1.16.0](https://github.com/vinicius-cardoso/wiredex/compare/v1.15.0...v1.16.0) (2026-12-23)
 
 
