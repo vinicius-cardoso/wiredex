@@ -5,7 +5,7 @@
     {
       "name": "wiredex",
       "source": "./",
-      "description": "Register parts and boards in Wiredex from photos, voice notes and videos."
+      "description": "Register parts in Wiredex from photos, voice notes and videos, and plan, build and wire projects from what is in stock."
     }
   ]
 }

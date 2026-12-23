@@ -9,7 +9,7 @@ import httpx
 import pytest
 from PIL import Image
 
-from wiredex_mcp import media, server, session
+from wiredex_mcp import media, projects, server, session
 from wiredex_mcp.api import Api, Json, Tree, WiredexError
 
 NODES: list[Json] = [
@@ -50,7 +50,8 @@ def calls(monkeypatch: pytest.MonkeyPatch) -> list[httpx.Request]:
         )
 
     client = httpx.Client(base_url="http://localhost/api", transport=httpx.MockTransport(answer))
-    monkeypatch.setattr(server, "api", lambda: Api(client))
+    for module in (server, projects):
+        monkeypatch.setattr(module, "api", lambda: Api(client))
     return seen
 
 
