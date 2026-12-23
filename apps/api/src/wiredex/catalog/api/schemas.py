@@ -84,6 +84,9 @@ class UpdateCategoryRequest(BaseModel):
     # The default minimum stock of its parts: null inherits the parent's, 0 says its parts
     # aren't watched, and leaving it out changes nothing (24-minimum-stock).
     minimum_stock: int | None = Field(default=None, ge=0, le=MAX_MINIMUM_STOCK)
+    # Whether the web shows it in the main navigation. Nothing to inherit, so null is the
+    # same as leaving it out.
+    shown_as_tab: bool | None = None
 
     def moves(self) -> bool:
         return "parent_id" in self.model_fields_set
@@ -201,6 +204,8 @@ class CategoryResponse(BaseModel):
     # null when nothing along the chain sets one (24-minimum-stock).
     minimum_stock: int | None
     minimum_stock_resolved: int | None
+    # Whether the web gives it its own entry in the main navigation.
+    shown_as_tab: bool
 
     @classmethod
     def from_view(cls, view: CategoryView) -> Self:
@@ -217,6 +222,7 @@ class CategoryResponse(BaseModel):
             mechanical=category.mechanical,
             mechanical_resolved=view.flags.mechanical,
             minimum_stock=category.minimum_stock,
+            shown_as_tab=category.shown_as_tab,
             minimum_stock_resolved=view.flags.minimum_stock,
         )
 

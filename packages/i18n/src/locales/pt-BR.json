@@ -116,6 +116,7 @@
     "search": {
       "title": "Peças",
       "intro": "Todas as peças que você já descreveu. Busque por nome ou código, filtre por categoria e pelos valores que as peças de uma categoria têm.",
+      "tabIntro": "Tudo o que está em {{name}} e nas categorias abaixo.",
       "new": "Nova peça",
       "filters": "Filtros",
       "showFilters": "Mostrar filtros",
@@ -402,6 +403,12 @@
         "none": "Nenhum: as peças daqui só são acompanhadas se definirem o próprio.",
         "workspace_one": "Nenhum definido aqui: as peças usam o padrão do workspace, {{count}}.",
         "workspace_other": "Nenhum definido aqui: as peças usam o padrão do workspace, {{count}}."
+      },
+      "tab": {
+        "label": "Aba no menu",
+        "yes": "Aparece",
+        "no": "Não aparece",
+        "hint": "A aba abre as peças daqui e de todas as categorias abaixo."
       }
     },
     "kind": {

@@ -2425,6 +2425,8 @@ export interface components {
             minimum_stock: number | null;
             /** Minimum Stock Resolved */
             minimum_stock_resolved: number | null;
+            /** Shown As Tab */
+            shown_as_tab: boolean;
             /** Child Count */
             child_count: number;
             /** Part Count */
@@ -2480,6 +2482,8 @@ export interface components {
             minimum_stock: number | null;
             /** Minimum Stock Resolved */
             minimum_stock_resolved: number | null;
+            /** Shown As Tab */
+            shown_as_tab: boolean;
         };
         /**
          * CategorySchemaResponse
@@ -5011,6 +5015,8 @@ export interface components {
             mechanical?: boolean | null;
             /** Minimum Stock */
             minimum_stock?: number | null;
+            /** Shown As Tab */
+            shown_as_tab?: boolean | null;
         };
         /**
          * UpdateLocationRequest

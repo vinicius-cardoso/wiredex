@@ -40,6 +40,12 @@ export function useCategories() {
   return useQuery(categoriesQuery);
 }
 
+/** The categories the owner made tabs, in the tree's order.  */
+export function useCategoryTabs(): CategoryNode[] {
+  const { data } = useCategories();
+  return data?.filter((category) => category.shown_as_tab) ?? [];
+}
+
 /** The name to show for a part's category, or null while the tree is still loading. */
 export function categoryName(categories: CategoryNode[] | undefined, id: string): string | null {
   return categories?.find((category) => category.id === id)?.name ?? null;

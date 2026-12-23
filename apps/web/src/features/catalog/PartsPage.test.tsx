@@ -82,6 +82,37 @@ describe("PartsPage", () => {
     expect(rows[1]).toHaveTextContent("Resistors");
   });
 
+  it("opens a category made a tab under its own name, as the only current entry", async () => {
+    respondWithSearch([resistor]);
+    const { router } = renderPartsPage();
+    respondWithCategories([passives, { ...resistors, shown_as_tab: true }]);
+    const nav = await screen.findByRole("navigation", { name: "Main navigation" });
+    const parts = within(nav).getByRole("link", { name: "Parts" });
+    expect(parts).toHaveAttribute("aria-current", "page");
+    expect(within(nav).queryByRole("link", { name: "Passives" })).not.toBeInTheDocument();
+
+    await userEvent.setup().click(await within(nav).findByRole("link", { name: "Resistors" }));
+
+    expect(await screen.findByRole("heading", { name: "Resistors", level: 1 })).toBeInTheDocument();
+    expect(router.state.location.search).toEqual({ category: resistors.id });
+    expect(within(nav).getByRole("link", { name: "Resistors" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(parts).not.toHaveAttribute("aria-current");
+  });
+
+  it("keeps Parts current for a category that isn't a tab", async () => {
+    respondWithSearch([resistor]);
+    renderPartsPage(`/parts?category=${resistors.id}`);
+    const nav = await screen.findByRole("navigation", { name: "Main navigation" });
+    expect(await screen.findByRole("heading", { name: "Parts", level: 1 })).toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: "Parts" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
   it("shows a stock column, batching the totals for the page into one query", async () => {
     respondWithSearch([resistor, microcontroller]);
     const { askedForTotals } = renderPartsPage();

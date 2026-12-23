@@ -527,6 +527,19 @@ describe("CategoriesPage", () => {
     expect(sent[0]).toEqual({ mechanical: false });
   });
 
+  it("gives a category its own tab in the menu", async () => {
+    const user = userEvent.setup();
+    renderCategoriesPage();
+    const sent = acceptCategoryEdits(passives);
+    await user.click(await screen.findByRole("treeitem", { name: /Passives/ }));
+
+    const control = screen.getByLabelText("Tab in the menu");
+    expect(control).toHaveValue("no");
+    await user.selectOptions(control, "Shown");
+
+    await expect.poll(() => sent).toEqual([{ shown_as_tab: true }]);
+  });
+
   it("shows why a category can't turn mechanical, in the API's words", async () => {
     // Requirement 1.3: the parts in the way and what to do first.
     const refusal = "BME280 has a pinout, and a mechanical part has none: remove the pinout first";

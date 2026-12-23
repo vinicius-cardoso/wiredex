@@ -72,6 +72,9 @@ class Category:
     # (24-minimum-stock). `None` inherits as the flags do; nothing set anywhere means its
     # parts aren't watched, and 0 says so for one branch under a watched one.
     minimum_stock: int | None = None
+    # Whether the web gives it its own entry in the main navigation. Its own answer, never
+    # inherited: a tab opens on everything under it already.
+    shown_as_tab: bool = False
 
     def rename(self, name: CategoryName) -> bool:
         """Returns whether the name changed, so renaming to the current name commits
@@ -119,6 +122,14 @@ class Category:
         if self.minimum_stock == minimum:
             return False
         self.minimum_stock = minimum
+        return True
+
+    def show_as_tab(self, shown: bool) -> bool:
+        """Adds it to the navigation or takes it out, and answers whether that changed
+        anything, so a no-op commits nothing."""
+        if self.shown_as_tab == shown:
+            return False
+        self.shown_as_tab = shown
         return True
 
     def move_under(self, parent: Category | None, ancestors: Sequence[CategoryId]) -> None:

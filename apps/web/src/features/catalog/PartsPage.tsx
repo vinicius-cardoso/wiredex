@@ -99,6 +99,10 @@ export function PartsPage() {
     (served) => void navigate({ search: (prev) => withPage(prev, served, size), replace: true }),
   );
 
+  // A category the owner made a tab reads as its own page, under its own name.
+  const tab = categories.data?.find(
+    (category) => category.id === query.category && category.shown_as_tab,
+  );
   const attributes = schema.data?.attributes ?? [];
   const results = search.data?.items ?? [];
   const refusals = refusalsByKey(search.error);
@@ -115,8 +119,8 @@ export function PartsPage() {
   return (
     <section className={listPage}>
       <PageHeader
-        title={t("catalog.search.title")}
-        intro={t("catalog.search.intro")}
+        title={tab?.name ?? t("catalog.search.title")}
+        intro={tab ? t("catalog.search.tabIntro", { name: tab.name }) : t("catalog.search.intro")}
         actions={
           <>
             <Link to="/import" className={secondaryAction}>

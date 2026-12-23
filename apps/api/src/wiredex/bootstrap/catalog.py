@@ -29,6 +29,7 @@ from wiredex.catalog.application.categories import (
     SetCategoryMinimum,
     SetCategoryStocking,
     SetCategoryTracking,
+    ShowCategoryAsTab,
 )
 from wiredex.catalog.application.demo import RestoreSampleCatalog
 from wiredex.catalog.application.parts import (
@@ -211,6 +212,7 @@ def catalog_use_cases(session_factory: SessionFactory) -> CatalogUseCases:
         set_category_stocking=SetCategoryStocking(unit_of_work),
         set_category_kind=SetCategoryKind(unit_of_work, part_uses),
         set_category_minimum=SetCategoryMinimum(unit_of_work),
+        show_category_as_tab=ShowCategoryAsTab(unit_of_work),
         list_reorder=ListReorder(unit_of_work, part_stock, settings_of),
         delete_category=DeleteCategory(unit_of_work),
         list_categories=ListCategories(unit_of_work),

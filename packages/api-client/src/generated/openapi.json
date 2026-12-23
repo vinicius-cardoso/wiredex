@@ -6752,6 +6752,10 @@
             ],
             "title": "Minimum Stock Resolved"
           },
+          "shown_as_tab": {
+            "type": "boolean",
+            "title": "Shown As Tab"
+          },
           "child_count": {
             "type": "integer",
             "title": "Child Count"
@@ -6775,6 +6779,7 @@
           "mechanical_resolved",
           "minimum_stock",
           "minimum_stock_resolved",
+          "shown_as_tab",
           "child_count",
           "part_count"
         ],
@@ -6895,6 +6900,10 @@
               }
             ],
             "title": "Minimum Stock Resolved"
+          },
+          "shown_as_tab": {
+            "type": "boolean",
+            "title": "Shown As Tab"
           }
         },
         "type": "object",
@@ -6910,7 +6919,8 @@
           "mechanical",
           "mechanical_resolved",
           "minimum_stock",
-          "minimum_stock_resolved"
+          "minimum_stock_resolved",
+          "shown_as_tab"
         ],
         "title": "CategoryResponse",
         "description": "A category on the wire. `tracked_individually` and `not_stocked` are the flags the\nowner set on this category, `null` when it inherits; the `_resolved` pair are the answers\nalong the chain the web shows and inventory reads (requirements 6.1, 6.2; 09's 1.4)."
@@ -12993,6 +13003,17 @@
               }
             ],
             "title": "Minimum Stock"
+          },
+          "shown_as_tab": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shown As Tab"
           }
         },
         "type": "object",

@@ -60,6 +60,7 @@ from wiredex.catalog.application.categories import (
     SetCategoryMinimum,
     SetCategoryStocking,
     SetCategoryTracking,
+    ShowCategoryAsTab,
 )
 from wiredex.catalog.application.parts import (
     DefinePart,
@@ -127,6 +128,7 @@ class CatalogUseCases:
     set_category_stocking: SetCategoryStocking
     set_category_kind: SetCategoryKind
     set_category_minimum: SetCategoryMinimum
+    show_category_as_tab: ShowCategoryAsTab
     list_reorder: ListReorder
     delete_category: DeleteCategory
     list_categories: ListCategories
@@ -493,7 +495,8 @@ async def _update_category(
     if view is None:
         raise HTTPException(
             REFUSED,
-            "a patch has to carry a name, a parent, a tracking flag, a not-stocked flag or a kind",
+            "a patch has to carry a name, a parent, a tracking flag, a not-stocked flag, a kind, "
+            "a minimum or a tab",
         )
     return view
 
@@ -517,6 +520,8 @@ async def _set_flags(
         view = await use_cases.set_category_kind(workspace_id, category_id, body.mechanical)
     if body.sets_minimum():
         view = await use_cases.set_category_minimum(workspace_id, category_id, body.minimum_stock)
+    if body.shown_as_tab is not None:
+        view = await use_cases.show_category_as_tab(workspace_id, category_id, body.shown_as_tab)
     return view
 
 

@@ -116,6 +116,7 @@
     "search": {
       "title": "Parts",
       "intro": "Every part you've described. Search by name or number, narrow by category, and filter by what a category's parts hold.",
+      "tabIntro": "Everything filed under {{name}}, and in the categories below it.",
       "new": "New part",
       "filters": "Filters",
       "showFilters": "Show filters",
@@ -402,6 +403,12 @@
         "none": "None: parts here are watched only if they set their own.",
         "workspace_one": "None set here: parts take the workspace default, {{count}}.",
         "workspace_other": "None set here: parts take the workspace default, {{count}}."
+      },
+      "tab": {
+        "label": "Tab in the menu",
+        "yes": "Shown",
+        "no": "Not shown",
+        "hint": "A tab opens the parts here and in every category below."
       }
     },
     "kind": {

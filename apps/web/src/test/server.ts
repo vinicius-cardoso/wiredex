@@ -106,11 +106,12 @@ import { readDesignators } from "../features/projects/bom/designators";
 
 /**
  * What every page may ask without a test having said anything about it: a bench with nothing
- * to reorder and the default settings. They outlive `resetHandlers`; a test that cares
+ * to reorder, no category made a tab and the default settings. They outlive `resetHandlers`; a test that cares
  * overrides them with `respondWithReorder` or `acceptPreferences`.
  */
 export const server = setupServer(
   http.get("*/api/catalog/reorder", () => HttpResponse.json(aReorderList())),
+  http.get("*/api/catalog/categories", () => HttpResponse.json([])),
   http.get("*/api/preferences", () => HttpResponse.json(somePreferences())),
 );
 
@@ -292,6 +293,7 @@ export function aCategory(overrides: Partial<CategoryNode> = {}): CategoryNode {
     mechanical_resolved: false,
     minimum_stock: null,
     minimum_stock_resolved: null,
+    shown_as_tab: false,
     ...overrides,
   };
 }
@@ -499,6 +501,7 @@ export function respondWithCategorySchemas(
           mechanical_resolved: category.mechanical_resolved,
           minimum_stock: category.minimum_stock,
           minimum_stock_resolved: category.minimum_stock_resolved,
+          shown_as_tab: category.shown_as_tab,
         },
         attributes,
         shadowed: found.shadowed ?? [],

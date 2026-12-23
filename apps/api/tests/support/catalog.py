@@ -34,6 +34,7 @@ from wiredex.catalog.application.categories import (
     SetCategoryMinimum,
     SetCategoryStocking,
     SetCategoryTracking,
+    ShowCategoryAsTab,
 )
 from wiredex.catalog.application.parts import (
     DefinePart,
@@ -583,6 +584,7 @@ class World:
         self.set_category_stocking = SetCategoryStocking(work)
         self.set_category_kind = SetCategoryKind(work, self.part_uses)
         self.set_category_minimum = SetCategoryMinimum(work)
+        self.show_category_as_tab = ShowCategoryAsTab(work)
         # What the workspace chose about minimums; a test changes them.
         self.stock_basis = StockBasis.FREE
         self.default_minimum: int | None = None
@@ -621,6 +623,7 @@ class World:
             set_category_stocking=self.set_category_stocking,
             set_category_kind=self.set_category_kind,
             set_category_minimum=self.set_category_minimum,
+            show_category_as_tab=self.show_category_as_tab,
             list_reorder=self.list_reorder,
             delete_category=self.delete_category,
             list_categories=self.list_categories,

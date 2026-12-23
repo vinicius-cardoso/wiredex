@@ -25,6 +25,7 @@ from sqlalchemy import (
     Table,
     UniqueConstraint,
     Uuid,
+    false,
     func,
     literal_column,
     text,
@@ -91,6 +92,8 @@ categories = Table(
     Column("mechanical", Boolean, nullable=True),
     # The default minimum stock of its parts, NULL to inherit (24-minimum-stock).
     Column("minimum_stock", Integer, nullable=True),
+    # Whether the web shows it in the main navigation; the category's own, never inherited.
+    Column("shown_as_tab", Boolean, nullable=False, server_default=false()),
     CheckConstraint(_MINIMUM_IN_RANGE, name="minimum_stock_range"),
     # NULLS NOT DISTINCT, because a root category has no parent and Postgres would
     # otherwise take two roots named Passives for different rows (requirement 1.3).

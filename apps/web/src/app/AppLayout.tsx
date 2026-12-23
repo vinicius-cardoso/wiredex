@@ -1,7 +1,8 @@
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useCurrentUser } from "../features/auth/auth";
 import { UserMenu } from "../features/auth/UserMenu";
+import { useCategoryTabs } from "../features/catalog/catalog";
 import { QuickAddProvider, useQuickAdd } from "../features/inventory/intake/QuickAddProvider";
 import { isMac, PaletteProvider, usePalette } from "../features/palette/PaletteProvider";
 import { VersionBadge } from "../features/system/VersionBadge";
@@ -48,9 +49,7 @@ export function AppLayout() {
                     <Link to="/" className={navLink}>
                       {t("nav.dashboard")}
                     </Link>
-                    <Link to="/parts" data-tour="nav-parts" className={navLink}>
-                      {t("nav.parts")}
-                    </Link>
+                    <PartsLinks />
                     <Link to="/reorder" className={navLink}>
                       {t("nav.reorder")}
                     </Link>
@@ -103,6 +102,40 @@ export function AppLayout() {
         </PaletteProvider>
       </TourProvider>
     </QuickAddProvider>
+  );
+}
+
+/**
+ * Parts, then one entry per category the owner made a tab: the parts list narrowed to it and
+ * everything under it. Only one of them is ever the current page, so on a tab Parts steps back,
+ * and it stays the current one for any other category picked in the filters.
+ */
+function PartsLinks() {
+  const { t } = useTranslation();
+  const tabs = useCategoryTabs();
+  const category = useRouterState({
+    select: ({ location }) =>
+      location.pathname === "/parts" ? (location.search as { category?: string }).category : null,
+  });
+  const onTab = tabs.some((tab) => tab.id === category);
+
+  return (
+    <>
+      <Link
+        to="/parts"
+        search={{}}
+        activeOptions={{ exact: onTab }}
+        data-tour="nav-parts"
+        className={navLink}
+      >
+        {t("nav.parts")}
+      </Link>
+      {tabs.map((tab) => (
+        <Link key={tab.id} to="/parts" search={{ category: tab.id }} className={navLink}>
+          {tab.name}
+        </Link>
+      ))}
+    </>
   );
 }
 

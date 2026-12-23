@@ -260,6 +260,25 @@ class SetCategoryMinimum:
             return view
 
 
+class ShowCategoryAsTab:
+    """Gives a category its own entry in the web's navigation, or takes it away. A no-op
+    commits nothing."""
+
+    def __init__(self, unit_of_work: UnitOfWorkFactory) -> None:
+        self._unit_of_work = unit_of_work
+
+    async def __call__(
+        self, workspace_id: WorkspaceId, category_id: CategoryId, shown: bool
+    ) -> CategoryView:
+        async with self._unit_of_work(workspace_id) as work:
+            category = await load_category(work, category_id)
+            changed = category.show_as_tab(shown)
+            view = await _view(work, category)
+            if changed:
+                await work.commit()
+            return view
+
+
 class DeleteCategory:
     """Refuses rather than cascades: nothing here deletes data another row points at."""
 

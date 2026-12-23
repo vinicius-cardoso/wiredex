@@ -434,6 +434,12 @@ function CategoryActions({ category, categories, onDeleted }: ActionProps) {
             }
           />
         )}
+        <TabControl
+          shown={category.shown_as_tab}
+          onChange={(shown) =>
+            edit.mutate({ categoryId: category.id, body: { shown_as_tab: shown } })
+          }
+        />
       </div>
 
       {edit.isError && (
@@ -499,6 +505,33 @@ function MinimumControl({ set, resolved, onChange }: MinimumProps) {
               : resolved === null && workspaceDefault
                 ? t("catalog.categories.minimum.workspace", { count: workspaceDefault })
                 : t("catalog.categories.minimum.none")}
+      </p>
+    </div>
+  );
+}
+
+/** Whether the category has its own entry in the main navigation. Nothing to inherit. */
+function TabControl({ shown, onChange }: { shown: boolean; onChange: (shown: boolean) => void }) {
+  const { t } = useTranslation();
+  const id = useId();
+
+  return (
+    <div className="grid gap-1">
+      <label htmlFor={id} className="text-xs font-medium text-muted">
+        {t("catalog.categories.tab.label")}
+      </label>
+      <select
+        id={id}
+        value={shown ? "yes" : "no"}
+        onChange={(event) => onChange(event.target.value === "yes")}
+        aria-describedby={`${id}-hint`}
+        className={filterControl}
+      >
+        <option value="no">{t("catalog.categories.tab.no")}</option>
+        <option value="yes">{t("catalog.categories.tab.yes")}</option>
+      </select>
+      <p id={`${id}-hint`} className="text-xs text-muted">
+        {t("catalog.categories.tab.hint")}
       </p>
     </div>
   );
