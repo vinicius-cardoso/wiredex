@@ -3,7 +3,7 @@
   "private": true,
   "description": "A home for every part and every project on your workbench.",
   "license": "GPL-3.0-only",
-  "packageManager": "pnpm@12.5.1",
+  "packageManager": "pnpm@12.10.0",
   "engines": {
     "node": ">=24"
   },

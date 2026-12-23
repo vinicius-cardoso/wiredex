@@ -34,7 +34,7 @@ documents win over this file when they disagree; fix whichever is wrong.
   `packages/api-client` is stale.
 - `make migration m="what it does"`, then read and fix the generated file.
 
-pnpm isn't installed globally: use `npx -y pnpm@12.5.1 …` (the Makefile does). pnpm 12
+pnpm isn't installed globally: use `npx -y pnpm@12.10.0 …` (the Makefile does). pnpm 12
 refuses packages published less than a day ago; wait, don't add an exception.
 
 ## Architecture rules
