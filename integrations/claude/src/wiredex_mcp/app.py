@@ -12,7 +12,7 @@ from wiredex_mcp.session import NotLoggedInError, base_url, load_token
 
 server = MCPServer(
     "wiredex",
-    instructions="The owner's Wiredex: their parts, where they are, and the projects they build.",
+    instructions="The owner's Wiredex: their parts, tools and machines, and what they build.",
 )
 
 

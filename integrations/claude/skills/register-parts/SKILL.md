@@ -1,6 +1,6 @@
 ---
 name: register-parts
-description: Register electronic parts, modules, boards and hardware in Wiredex from photos, voice notes, videos or a typed description, including how many there are and where they are kept. Use when the owner sends pictures, audio or video of components, or says things like "register this", "add these to Wiredex", "I have 5 of these in drawer 3", "cadastra isso", "cadastra no Wiredex", "tenho 3 desses na gaveta 2", "guarda na caixa azul". Also to add stock, a photo, a datasheet or a pinout to a part already there.
+description: Register electronic parts, modules, boards and hardware, and tools, supplies and machines, in Wiredex from photos, voice notes, videos or a typed description, including how many there are and where they are kept. Use when the owner sends pictures, audio or video of components, or says things like "register this", "add these to Wiredex", "I have 5 of these in drawer 3", "cadastra isso", "cadastra no Wiredex", "tenho 3 desses na gaveta 2", "guarda na caixa azul". Also to add stock, a photo, a datasheet or a pinout to a part already there.
 ---
 
 # Register parts in Wiredex
@@ -27,6 +27,17 @@ The owner shows or describes what they have; you identify it and register it wit
 
 If the owner says to go ahead without asking, skip the wait in step 4 for items you are sure
 of. Still ask about the others.
+
+## Parts and the workshop
+
+Only what goes into a project is a part. Everything else has a tab of its own and uses
+`workshop_items`, `register_workshop_item` and `correct_workshop_item`, never `register_part`:
+
+- **Tools** (`tool`): pliers, screwdrivers, a soldering iron, tweezers.
+- **Supplies** (`supply`): solder, glue, tape, flux. They run out: `count_supply`.
+- **Machines** (`machine`): printers, lasers, drills, multimeters, bench power supplies.
+
+One the owner may use at work but doesn't have gets `access="company"`. A place isn't needed.
 
 ## Never guess
 

@@ -1,6 +1,6 @@
 [project]
 name = "wiredex-mcp"
-version = "0.2.0"
+version = "0.3.0"
 description = "MCP server that registers parts in Wiredex, for the Claude Code plugin."
 requires-python = ">=3.13"
 license = "GPL-3.0-only"

@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from wiredex_mcp import media, projects
+from wiredex_mcp import media, projects, workshop
 from wiredex_mcp.api import Api, Json, Tree, WiredexError, split_path
 from wiredex_mcp.app import api, categories, locations, server, tool
 from wiredex_mcp.session import NotLoggedInError, base_url
@@ -343,6 +343,7 @@ def set_pinout(part_id: str, pins: list[Pin]) -> Json:
 
 
 def main() -> None:
-    # Importing the module is what registers its tools.
+    # Importing the modules is what registers their tools.
     assert projects  # noqa: S101
+    assert workshop  # noqa: S101
     server.run("stdio")
