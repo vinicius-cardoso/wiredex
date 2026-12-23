@@ -1,12 +1,12 @@
 # Wiredex for Claude Code
 
-Send Claude photos, voice notes or videos of your parts, say how many there are and where
+Send Claude photos, voice notes or videos of your parts, tools and machines, say how many there are and where
 they are kept, and it registers them in Wiredex. Ask what you have, what you could build with
 it, or what a project is missing, and it plans the project, reserves its parts and wires it.
 
 It is a Claude Code plugin with two halves: an MCP server (`src/wiredex_mcp`) with tools over
 the Wiredex API, and two skills that say how to use them: `register-parts` and
-`plan-projects`. No tool deletes a part or a project. In a draft, Claude can take a line off
+`plan-projects`. No tool deletes a part, a tool or a project. In a draft, Claude can take a line off
 the parts list or a net off the wiring.
 
 ## Set up
