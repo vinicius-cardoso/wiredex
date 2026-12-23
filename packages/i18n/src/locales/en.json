@@ -28,7 +28,24 @@
       "boards": "Boards",
       "projects": "Projects",
       "firmware": "Firmware",
-      "locations": "Locations"
+      "locations": "Locations",
+      "tools": "Tools",
+      "supplies": "Supplies",
+      "machines": "Machines",
+      "details": {
+        "parts_one": "in {{count}} category",
+        "parts_other": "in {{count}} categories",
+        "projects_one": "{{count}} built",
+        "projects_other": "{{count}} built",
+        "firmware_one": "{{count}} not released",
+        "firmware_other": "{{count}} not released",
+        "tools_one": "{{count}} at the company",
+        "tools_other": "{{count}} at the company",
+        "machines_one": "{{count}} at the company",
+        "machines_other": "{{count}} at the company",
+        "supplies_one": "{{count}} ran out",
+        "supplies_other": "{{count}} ran out"
+      }
     },
     "tiedUp": {
       "title": "Tied up in builds",

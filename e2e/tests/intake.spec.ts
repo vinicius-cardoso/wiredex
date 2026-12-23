@@ -60,7 +60,9 @@ test("quick-add, duplicate and import parts, then find their stock and units", a
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   // The dashboard's count of parts, to see it move without the page being opened again.
-  const partsTile = page.locator('nav[aria-label="The bench at a glance"] a[href="/parts"]');
+  const partsTile = page
+    .locator('nav[aria-label="The bench at a glance"] a[href="/parts"] span')
+    .first();
   const partsCounted = async () =>
     Number.parseInt((await partsTile.innerText()).replace(/\D/g, ""), 10);
   await expect.poll(partsCounted).toBeGreaterThanOrEqual(0);

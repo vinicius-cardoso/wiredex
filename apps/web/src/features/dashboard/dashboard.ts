@@ -1,5 +1,10 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import type { HistoryPage, ShortRevisions, TiedUpParts } from "@wiredex/api-client";
+import type {
+  HistoryPage,
+  ShortRevisions,
+  TiedUpParts,
+  WorkshopSection,
+} from "@wiredex/api-client";
 import { api } from "../../shared/api/client";
 import { DASHBOARD_KEY } from "../../shared/api/refresh";
 import { historyKeys } from "../history/history";
@@ -28,15 +33,33 @@ export const dashboardKeys = {
   counts: [...DASHBOARD_KEY, "counts"] as const,
 };
 
+/** What a tile says under its count, and how many it is about. */
+export type BenchDetails = {
+  /** Categories the parts are in. */
+  parts: number;
+  /** Projects whose latest revision is built. */
+  projects: number;
+  /** Firmware with nothing released yet. */
+  firmware: number;
+  /** Tools and machines the owner may use at the company but doesn't have. */
+  tools: number;
+  machines: number;
+  /** Supplies that ran out. */
+  supplies: number;
+};
+
 /** How much the bench holds of each kind of record, for the tiles above the panels. */
 export type BenchCounts = {
   parts: number;
   boards: number;
   projects: number;
   firmware: number;
+  tools: number;
+  supplies: number;
+  machines: number;
   locations: number;
-  /** Counted for the tour's list of first things to do; the dashboard has no tile for it. */
   categories: number;
+  details: BenchDetails;
 };
 
 export const benchCountsQuery = queryOptions({
@@ -44,24 +67,41 @@ export const benchCountsQuery = queryOptions({
   // The paged lists answer their total with any page, so one row is asked of each.
   queryFn: async (): Promise<BenchCounts> => {
     const one = { params: { query: { page_size: 1 } } };
-    const [parts, boards, projects, firmware, locations, categories] = await Promise.all([
+    const [parts, boards, projects, firmware, workshop, locations, categories] = await Promise.all([
       api.GET("/api/catalog/parts", one),
       api.GET("/api/inventory/units", one),
       api.GET("/api/projects"),
       api.GET("/api/firmware"),
+      api.GET("/api/workshop/items"),
       api.GET("/api/inventory/locations"),
       api.GET("/api/catalog/categories"),
     ]);
     const answered = parts.data && boards.data && projects.data && firmware.data;
-    if (!answered || !locations.data || !categories.data)
+    if (!answered || !workshop.data || !locations.data || !categories.data)
       throw new Error("Could not count the bench");
+    const of = (section: WorkshopSection) =>
+      workshop.data.filter((item) => item.section === section);
+    const atCompany = (section: WorkshopSection) =>
+      of(section).filter((item) => item.access === "company").length;
     return {
       parts: parts.data.total,
       boards: boards.data.total,
       projects: projects.data.length,
       firmware: firmware.data.length,
+      tools: of("tool").length,
+      supplies: of("supply").length,
+      machines: of("machine").length,
       locations: locations.data.length,
       categories: categories.data.length,
+      details: {
+        parts: categories.data.length,
+        projects: projects.data.filter((project) => project.latest_revision.status === "built")
+          .length,
+        firmware: firmware.data.filter((item) => item.latest_release === null).length,
+        tools: atCompany("tool"),
+        machines: atCompany("machine"),
+        supplies: of("supply").filter((item) => item.quantity === 0).length,
+      },
     };
   },
 });

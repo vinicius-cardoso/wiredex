@@ -893,14 +893,20 @@ export function respondWithBenchCounts(
   counts: Partial<
     Record<"parts" | "boards" | "projects" | "firmware" | "locations" | "categories", number>
   > = {},
+  workshop: WorkshopItem[] = [],
 ) {
   const paged = (total = 0) => HttpResponse.json({ total, page: 1, page_size: 1, items: [] });
   const whole = (length = 0) => HttpResponse.json(Array.from({ length }, () => ({})));
   server.use(
     http.get("*/api/catalog/parts", () => paged(counts.parts)),
     http.get("*/api/inventory/units", () => paged(counts.boards)),
-    http.get("*/api/projects", () => whole(counts.projects)),
-    http.get("*/api/firmware", () => whole(counts.firmware)),
+    http.get("*/api/projects", () =>
+      HttpResponse.json(Array.from({ length: counts.projects ?? 0 }, () => aProjectSummary())),
+    ),
+    http.get("*/api/firmware", () =>
+      HttpResponse.json(Array.from({ length: counts.firmware ?? 0 }, () => aFirmwareSummary())),
+    ),
+    http.get("*/api/workshop/items", () => HttpResponse.json(workshop)),
     http.get("*/api/inventory/locations", () => whole(counts.locations)),
     http.get("*/api/catalog/categories", () => whole(counts.categories)),
   );

@@ -1,6 +1,7 @@
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { WorkshopItem } from "@wiredex/api-client";
 import { delay, HttpResponse, http } from "msw";
 import { describe, expect, it } from "vitest";
 import { createAppRouter } from "../../app/router";
@@ -16,6 +17,7 @@ import {
   aRevisionRef,
   aShortRevision,
   aTiedUpPart,
+  aWorkshopItem,
   respondAsLoggedIn,
   respondWithActivity,
   respondWithApiVersion,
@@ -66,8 +68,9 @@ const SHORT = aShortRevision({ revision: aRevisionRef({ summary: "breadboard" })
 function renderDashboard(
   language: "en" | "pt-BR" = "en",
   counts: Parameters<typeof respondWithBenchCounts>[0] = {},
+  workshop: WorkshopItem[] = [],
 ) {
-  respondWithBenchCounts(counts);
+  respondWithBenchCounts(counts, workshop);
   respondWithApiVersion("0.0.0");
   respondAsLoggedIn();
   const queryClient = createTestQueryClient();
@@ -210,7 +213,7 @@ describe("DashboardPage", () => {
       "href",
       "/projects",
     );
-    expect(within(tiles).getByRole("link", { name: "2 Firmware" })).toHaveAttribute(
+    expect(within(tiles).getByRole("link", { name: "2 Firmware 2 not released" })).toHaveAttribute(
       "href",
       "/firmware",
     );
@@ -218,6 +221,36 @@ describe("DashboardPage", () => {
       "href",
       "/locations",
     );
+  });
+
+  it("counts the workshop, and says what ran out and what is the company's", async () => {
+    respondWithTiedUpParts([]);
+    respondWithShortRevisions([]);
+    respondWithActivity([]);
+    renderDashboard("en", { parts: 60, categories: 12 }, [
+      aWorkshopItem(),
+      aWorkshopItem({ section: "supply", quantity: 0 }),
+      aWorkshopItem({ section: "supply", quantity: 3 }),
+      aWorkshopItem({ section: "machine", access: "company" }),
+      aWorkshopItem({ section: "machine" }),
+      aWorkshopItem({ section: "machine" }),
+    ]);
+
+    const tiles = await screen.findByRole("navigation", { name: "The bench at a glance" });
+    expect(await within(tiles).findByRole("link", { name: "1 Tools" })).toHaveAttribute(
+      "href",
+      "/workshop/tools",
+    );
+    expect(within(tiles).getByRole("link", { name: "2 Supplies 1 ran out" })).toHaveAttribute(
+      "href",
+      "/workshop/supplies",
+    );
+    expect(
+      within(tiles).getByRole("link", { name: "3 Machines 1 at the company" }),
+    ).toHaveAttribute("href", "/workshop/machines");
+    expect(
+      within(tiles).getByRole("link", { name: "60 Parts in 12 categories" }),
+    ).toBeInTheDocument();
   });
 
   it("counts again, and reads the activity again, when something is written with it on screen", async () => {

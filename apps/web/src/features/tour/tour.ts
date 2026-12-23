@@ -10,6 +10,9 @@ export type MissionPath =
   | "/firmware/new"
   | "/units";
 
+/** The records a mission can ask the bench to hold. */
+type Counted = "parts" | "boards" | "projects" | "firmware" | "locations" | "categories";
+
 /**
  * A first thing to do on the bench. It ticks itself: `count` names the record the bench must
  * hold one of, and a mission without one is ticked by what the reader did here (opening the
@@ -17,7 +20,7 @@ export type MissionPath =
  */
 export type Mission = {
   id: "location" | "category" | "part" | "project" | "firmware" | "board" | "palette";
-  count?: keyof BenchCounts;
+  count?: Counted;
   to?: MissionPath;
   target?: string;
 };
@@ -36,7 +39,7 @@ export const MISSIONS: readonly Mission[] = [
 
 /** Which missions are done, from what the bench holds and what was done on this device. */
 export function missionsDone(
-  counts: BenchCounts | undefined,
+  counts: Pick<BenchCounts, Counted> | undefined,
   marked: readonly string[],
 ): ReadonlySet<Mission["id"]> {
   const done = MISSIONS.filter((mission) =>
