@@ -5776,6 +5776,283 @@
         }
       }
     },
+    "/api/workshop/items": {
+      "get": {
+        "tags": [
+          "workshop"
+        ],
+        "summary": "List Workshop Items",
+        "description": "The workspace's items by name, of one section or of all three.",
+        "operationId": "list_workshop_items_api_workshop_items_get",
+        "parameters": [
+          {
+            "name": "section",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SectionName"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Section"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkshopItemResponse"
+                  },
+                  "title": "Response List Workshop Items Api Workshop Items Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "workshop"
+        ],
+        "summary": "Add Workshop Item",
+        "operationId": "add_workshop_item_api_workshop_items_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkshopItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkshopItemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workshop/items/{item_id}": {
+      "get": {
+        "tags": [
+          "workshop"
+        ],
+        "summary": "Get Workshop Item",
+        "operationId": "get_workshop_item_api_workshop_items__item_id__get",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkshopItemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "workshop"
+        ],
+        "summary": "Change Workshop Item",
+        "description": "Replaces the item's description whole.",
+        "operationId": "change_workshop_item_api_workshop_items__item_id__put",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkshopItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkshopItemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "workshop"
+        ],
+        "summary": "Delete Workshop Item",
+        "description": "Deletes the item for good: the workshop has no trash.",
+        "operationId": "delete_workshop_item_api_workshop_items__item_id__delete",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workshop/items/{item_id}/count": {
+      "post": {
+        "tags": [
+          "workshop"
+        ],
+        "summary": "Count Workshop Item",
+        "description": "Uses up or restocks a supply. 409 for a tool or a machine, which don't run out, and\nfor more than is left.",
+        "operationId": "count_workshop_item_api_workshop_items__item_id__count_post",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkshopCountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkshopItemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/search": {
       "get": {
         "tags": [
@@ -5835,6 +6112,13 @@
   },
   "components": {
     "schemas": {
+      "AccessName": {
+        "type": "string",
+        "enum": [
+          "owned",
+          "company"
+        ]
+      },
       "ActionName": {
         "type": "string",
         "enum": [
@@ -12010,6 +12294,14 @@
         "title": "SearchResultsResponse",
         "description": "What the workspace answered for the text, trimmed: a group per kind that found something,\nparts first, then units, projects, firmware, categories and locations (requirement 1.3)."
       },
+      "SectionName": {
+        "type": "string",
+        "enum": [
+          "tool",
+          "supply",
+          "machine"
+        ]
+      },
       "SessionResponse": {
         "properties": {
           "id": {
@@ -13464,6 +13756,190 @@
           "white",
           "pink"
         ]
+      },
+      "WorkshopCountRequest": {
+        "properties": {
+          "change": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Change"
+          }
+        },
+        "type": "object",
+        "required": [
+          "change"
+        ],
+        "title": "WorkshopCountRequest",
+        "description": "How many of a supply were used up (negative) or restocked (positive)."
+      },
+      "WorkshopItemRequest": {
+        "properties": {
+          "section": {
+            "$ref": "#/components/schemas/SectionName"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Quantity",
+            "default": 1
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "access": {
+            "$ref": "#/components/schemas/AccessName",
+            "default": "owned"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "section",
+          "name"
+        ],
+        "title": "WorkshopItemRequest",
+        "description": "An item's whole description. What is left out takes its default."
+      },
+      "WorkshopItemResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "section": {
+            "$ref": "#/components/schemas/SectionName"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "access": {
+            "$ref": "#/components/schemas/AccessName"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "section",
+          "name",
+          "brand",
+          "model",
+          "quantity",
+          "location_id",
+          "access",
+          "notes",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "WorkshopItemResponse",
+        "description": "A tool, a supply or a machine.\n\n`access` is `owned`, or `company` for one the owner may use but doesn't have."
       }
     }
   }

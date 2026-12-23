@@ -106,6 +106,10 @@ SUGGESTED = {
         MediaType.PDF: AttachmentKind.SCHEMATIC,
         MediaType.ZIP: AttachmentKind.GERBERS,
     },
+    SubjectKind.WORKSHOP_ITEM: {
+        MediaType.PDF: AttachmentKind.OTHER,
+        MediaType.ZIP: AttachmentKind.OTHER,
+    },
 }
 IMAGES = (MediaType.PNG, MediaType.JPEG, MediaType.WEBP)
 
@@ -228,6 +232,7 @@ ACCEPTED = {
     SubjectKind.PROJECT: {MediaType.PNG, MediaType.JPEG, MediaType.WEBP},
     SubjectKind.REVISION: set(MediaType),
     SubjectKind.FIRMWARE_VERSION: {MediaType.ZIP},
+    SubjectKind.WORKSHOP_ITEM: set(MediaType),
 }
 
 

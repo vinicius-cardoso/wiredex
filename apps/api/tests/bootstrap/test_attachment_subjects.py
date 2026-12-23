@@ -12,11 +12,13 @@ from uuid import uuid4
 
 import pytest
 
-from support import catalog, firmware, projects
+from support import catalog, firmware, projects, workshop
 from wiredex.bootstrap.files import AttachmentSubjects, SubjectReads
 from wiredex.catalog.application.trash import PartIsKept
 from wiredex.files.domain.values import Subject, SubjectKind, WorkspaceId
 from wiredex.projects.application.trash import ProjectIsKept, RevisionIsKept
+from wiredex.workshop.application.items import ItemExists
+from wiredex.workshop.domain.item import WorkspaceId as WorkshopWorkspaceId
 
 pytestmark = pytest.mark.anyio
 
@@ -33,6 +35,8 @@ class Modules:
         self.firmware = firmware.World()
         self.sketch = self.firmware.hold_firmware("Weather station")
         self.version = self.firmware.hold_version(self.sketch, "1.0.0", released=True)
+        self.workshop = workshop.InMemoryWorkshop()
+        self.item = self.workshop.hold(WorkshopWorkspaceId(BENCH), "Pliers")
         self.part = self.catalog.add_part(self.catalog.resistors)
         self.project = self.projects.hold_project("Weather station", revision=None)
         self.revision = self.projects.hold_revision(self.project, "A")
@@ -47,6 +51,7 @@ class Modules:
             project_is_kept=ProjectIsKept(projects_work),
             revision_is_kept=RevisionIsKept(projects_work),
             version_is_kept=self.firmware.version_is_kept,
+            item_exists=ItemExists(self.workshop.for_workspace),
         )
         self.subjects = AttachmentSubjects(reads)
 
@@ -61,6 +66,7 @@ class Modules:
             SubjectKind.PROJECT: self.project.id,
             SubjectKind.REVISION: self.revision.id,
             SubjectKind.FIRMWARE_VERSION: self.version.id,
+            SubjectKind.WORKSHOP_ITEM: self.item.id,
         }
         return Subject(kind, ids[kind])
 

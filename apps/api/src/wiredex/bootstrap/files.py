@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from wiredex.bootstrap.catalog import reorder_settings_of
 from wiredex.bootstrap.database import create_engine, create_session_factory
 from wiredex.bootstrap.settings import FileStore, Settings
+from wiredex.bootstrap.workshop import item_exists
 from wiredex.catalog.application.parts import GetPart
 from wiredex.catalog.application.trash import PartIsKept
 from wiredex.catalog.domain.errors import PartNotFoundError
@@ -57,6 +58,9 @@ from wiredex.projects.domain.values import WorkspaceId as ProjectsWorkspaceId
 from wiredex.projects.infrastructure.unit_of_work import SqlProjectsUnitOfWork
 from wiredex.shared_kernel.infrastructure.clock import SystemClock
 from wiredex.shared_kernel.infrastructure.ids import Uuid7Generator
+from wiredex.workshop.application.items import ItemExists
+from wiredex.workshop.domain.item import ItemId
+from wiredex.workshop.domain.item import WorkspaceId as WorkshopWorkspaceId
 
 # Requirement 2.7: a demo bench may store 25 MB, the owner's personal workspace 5 GB.
 DEMO_QUOTA = 25 * 1000 * 1000
@@ -67,8 +71,8 @@ type SessionFactory = async_sessionmaker[AsyncSession]
 
 @dataclass(frozen=True, slots=True)
 class SubjectReads:
-    """The reads `AttachmentSubjects` asks of catalog, projects and firmware: whether each kind
-    of subject is live, and whether it is kept, live or in the trash."""
+    """The reads `AttachmentSubjects` asks of catalog, projects, firmware and the workshop:
+    whether each kind of subject is live, and whether it is kept, live or in the trash."""
 
     get_part: GetPart
     get_project: GetProject
@@ -78,6 +82,7 @@ class SubjectReads:
     project_is_kept: ProjectIsKept
     revision_is_kept: RevisionIsKept
     version_is_kept: VersionIsKept
+    item_exists: ItemExists
 
 
 class AttachmentSubjects:
@@ -104,6 +109,8 @@ class AttachmentSubjects:
             return await self._kept.version_is_released(
                 FirmwareWorkspaceId(workspace_id), VersionId(subject.id)
             )
+        if subject.kind is SubjectKind.WORKSHOP_ITEM:
+            return await self._item_exists(workspace_id, subject)
         try:
             await self._look_up(workspace_id, subject)
         except PartNotFoundError, ProjectNotFoundError, RevisionNotFoundError:
@@ -132,10 +139,17 @@ class AttachmentSubjects:
                 return await self._kept.version_is_kept(
                     FirmwareWorkspaceId(workspace_id), VersionId(subject.id)
                 )
+            case SubjectKind.WORKSHOP_ITEM:
+                # The workshop has no trash: an item is there or gone.
+                return await self._item_exists(workspace_id, subject)
+
+    async def _item_exists(self, workspace_id: WorkspaceId, subject: Subject) -> bool:
+        return await self._kept.item_exists(WorkshopWorkspaceId(workspace_id), ItemId(subject.id))
 
     async def _look_up(self, workspace_id: WorkspaceId, subject: Subject) -> None:
         """The part, project or revision, read as its module reads it: its not-found error
-        when it isn't there. A firmware version never comes here: `exists` asks it directly."""
+        when it isn't there. A firmware version and a workshop item never come here:
+        `exists` asks them directly."""
         match subject.kind:
             case SubjectKind.PART:
                 await self._get_part(CatalogWorkspaceId(workspace_id), PartDefinitionId(subject.id))
@@ -222,6 +236,7 @@ def _attachment_subjects(session_factory: SessionFactory) -> AttachmentSubjects:
         project_is_kept=ProjectIsKept(projects),
         revision_is_kept=RevisionIsKept(projects),
         version_is_kept=VersionIsKept(firmware),
+        item_exists=item_exists(session_factory),
     )
     return AttachmentSubjects(reads)
 

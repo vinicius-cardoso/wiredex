@@ -2006,6 +2006,73 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workshop/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Workshop Items
+         * @description The workspace's items by name, of one section or of all three.
+         */
+        get: operations["list_workshop_items_api_workshop_items_get"];
+        put?: never;
+        /** Add Workshop Item */
+        post: operations["add_workshop_item_api_workshop_items_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workshop/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Workshop Item */
+        get: operations["get_workshop_item_api_workshop_items__item_id__get"];
+        /**
+         * Change Workshop Item
+         * @description Replaces the item's description whole.
+         */
+        put: operations["change_workshop_item_api_workshop_items__item_id__put"];
+        post?: never;
+        /**
+         * Delete Workshop Item
+         * @description Deletes the item for good: the workshop has no trash.
+         */
+        delete: operations["delete_workshop_item_api_workshop_items__item_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workshop/items/{item_id}/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count Workshop Item
+         * @description Uses up or restocks a supply. 409 for a tool or a machine, which don't run out, and
+         *     for more than is left.
+         */
+        post: operations["count_workshop_item_api_workshop_items__item_id__count_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/search": {
         parameters: {
             query?: never;
@@ -2032,6 +2099,8 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {string} */
+        AccessName: "owned" | "company";
         /** @enum {string} */
         ActionName: "created" | "edited" | "moved_to_trash" | "restored_from_trash" | "restored_version" | "deleted";
         /**
@@ -4581,6 +4650,8 @@ export interface components {
             /** Groups */
             groups: components["schemas"]["SearchGroupResponse"][];
         };
+        /** @enum {string} */
+        SectionName: "tool" | "supply" | "machine";
         /**
          * SessionResponse
          * @description A logged-in device. `current` marks the one making this request.
@@ -5189,6 +5260,75 @@ export interface components {
         };
         /** @enum {string} */
         WireColorName: "black" | "brown" | "red" | "orange" | "yellow" | "green" | "blue" | "violet" | "grey" | "white" | "pink";
+        /**
+         * WorkshopCountRequest
+         * @description How many of a supply were used up (negative) or restocked (positive).
+         */
+        WorkshopCountRequest: {
+            /** Change */
+            change: number;
+        };
+        /**
+         * WorkshopItemRequest
+         * @description An item's whole description. What is left out takes its default.
+         */
+        WorkshopItemRequest: {
+            section: components["schemas"]["SectionName"];
+            /** Name */
+            name: string;
+            /** Brand */
+            brand?: string | null;
+            /** Model */
+            model?: string | null;
+            /**
+             * Quantity
+             * @default 1
+             */
+            quantity: number;
+            /** Location Id */
+            location_id?: string | null;
+            /** @default owned */
+            access: components["schemas"]["AccessName"];
+            /** Notes */
+            notes?: string | null;
+        };
+        /**
+         * WorkshopItemResponse
+         * @description A tool, a supply or a machine.
+         *
+         *     `access` is `owned`, or `company` for one the owner may use but doesn't have.
+         */
+        WorkshopItemResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            section: components["schemas"]["SectionName"];
+            /** Name */
+            name: string;
+            /** Brand */
+            brand: string | null;
+            /** Model */
+            model: string | null;
+            /** Quantity */
+            quantity: number;
+            /** Location Id */
+            location_id: string | null;
+            access: components["schemas"]["AccessName"];
+            /** Notes */
+            notes: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -9122,6 +9262,200 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PreferencesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_workshop_items_api_workshop_items_get: {
+        parameters: {
+            query?: {
+                section?: components["schemas"]["SectionName"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkshopItemResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_workshop_item_api_workshop_items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkshopItemRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkshopItemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_workshop_item_api_workshop_items__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkshopItemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_workshop_item_api_workshop_items__item_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkshopItemRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkshopItemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_workshop_item_api_workshop_items__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_workshop_item_api_workshop_items__item_id__count_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkshopCountRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkshopItemResponse"];
                 };
             };
             /** @description Validation Error */

@@ -174,12 +174,13 @@ class AttachmentTitle:
 
 class SubjectKind(StrEnum):
     """What an attachment belongs to: a part, a project's photos, a revision's files, a
-    released firmware version's builds."""
+    released firmware version's builds, a workshop item's photos and manuals."""
 
     PART = "part"
     PROJECT = "project"
     REVISION = "revision"
     FIRMWARE_VERSION = "firmware_version"
+    WORKSHOP_ITEM = "workshop_item"
 
     @property
     def noun(self) -> str:
@@ -195,7 +196,7 @@ class SubjectKind(StrEnum):
 
     def accepts(self, media_type: MediaType) -> bool:
         """A project takes photos, so images only; a firmware version takes a build, a ZIP; a
-        part and a revision take every type.
+        part, a revision and a workshop item take every type.
 
         A project's section is a gallery, which would hide a PDF (design decision 12). A
         build is the binaries zipped with their offsets (20-firmware-builds, decision 1).
@@ -216,9 +217,9 @@ class Subject:
 
     @classmethod
     def parse(cls, text: str) -> Self:
-        """Reads `part:<uuid>`, `project:<uuid>`, `revision:<uuid>` or
-        `firmware_version:<uuid>`. A missing separator, an unknown kind or a bad UUID is
-        refused."""
+        """Reads `part:<uuid>`, `project:<uuid>`, `revision:<uuid>`,
+        `firmware_version:<uuid>` or `workshop_item:<uuid>`. A missing separator, an unknown
+        kind or a bad UUID is refused."""
         kind, sep, raw_id = text.partition(":")
         if not sep:
             raise FilesError(f"{text!r} is not a subject like part:<uuid>")

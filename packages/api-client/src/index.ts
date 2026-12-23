@@ -192,6 +192,10 @@ export type SearchResults = Schemas["SearchResultsResponse"];
 export type SearchGroup = Schemas["SearchGroupResponse"];
 export type SearchHit = Schemas["SearchHitResponse"];
 export type SearchKind = Schemas["SearchKindName"];
+export type WorkshopItem = Schemas["WorkshopItemResponse"];
+export type WorkshopItemRequest = Schemas["WorkshopItemRequest"];
+export type WorkshopSection = Schemas["SectionName"];
+export type WorkshopAccess = Schemas["AccessName"];
 
 export function createApiClient(baseUrl: string) {
   // Look fetch up on every request instead of capturing it now, so anything that
