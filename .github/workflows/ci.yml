@@ -69,6 +69,28 @@ jobs:
       - name: Unit tests
         run: uv run pytest
 
+  claude-plugin:
+    name: Claude plugin · lint, types, tests
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: integrations/claude
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.2.0 # no floating major tags upstream
+        with:
+          enable-cache: true
+          cache-dependency-glob: integrations/claude/uv.lock
+      - run: sudo apt-get update && sudo apt-get install --yes ffmpeg
+      - run: uv sync --locked
+      - run: uv run ruff check --output-format=github .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest
+
   api-integration:
     name: API · integration tests (Postgres)
     needs: changes
