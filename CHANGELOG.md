@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.16.0](https://github.com/vinicius-cardoso/wiredex/compare/v1.15.0...v1.16.0) (2026-12-23)
+
+
+### Features
+
+* **api:** keep tools, supplies and machines apart from parts ([8f50147](https://github.com/vinicius-cardoso/wiredex/commit/8f501477c6f4c5cffe9ebb43dde9c57efd01fc3c))
+* register tools, supplies and machines from the Claude plugin ([5984ec6](https://github.com/vinicius-cardoso/wiredex/commit/5984ec635307ef1bb74c6fa230bdb9eb96333961))
+* **web:** add the Tools, Supplies and Machines tabs ([ff30915](https://github.com/vinicius-cardoso/wiredex/commit/ff30915984486565c3cba2a1b909910c6a89abb7))
+
 ## [1.15.0](https://github.com/vinicius-cardoso/wiredex/compare/v1.14.0...v1.15.0) (2026-12-23)
 
 
