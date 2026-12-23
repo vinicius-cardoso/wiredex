@@ -1,11 +1,11 @@
 """Empty a workspace of everything it holds, for `wiredex workspace clear`.
 
 The account, its login and the workspace itself stay; what goes is every module's data in
-it: files, firmware, projects, stock, the catalog, and last the history the clearing itself
-wrote. It is the clearing half of `wiredex demo reset`, without the samples coming back, and
-this composition root is the one place that knows every module (ADR 0001). Each module's rows
-go in an order of its own, in its own transaction; no key crosses modules, so the order
-between modules only follows who names whom.
+it: files, firmware, projects, the workshop, stock, the catalog, and last the history the
+clearing itself wrote. It is the clearing half of `wiredex demo reset`, without the samples
+coming back, and this composition root is the one place that knows every module (ADR 0001).
+Each module's rows go in an order of its own, in its own transaction; no key crosses modules,
+so the order between modules only follows who names whom.
 """
 
 from uuid import UUID
@@ -25,6 +25,8 @@ from wiredex.inventory.infrastructure.unit_of_work import SqlInventoryUnitOfWork
 from wiredex.projects.domain.values import WorkspaceId as ProjectsWorkspaceId
 from wiredex.projects.infrastructure.unit_of_work import SqlProjectsUnitOfWork
 from wiredex.shared_kernel.infrastructure.ids import Uuid7Generator
+from wiredex.workshop.domain.item import WorkspaceId as WorkshopWorkspaceId
+from wiredex.workshop.infrastructure.unit_of_work import SqlWorkshopUnitOfWork
 
 
 async def wipe_workspace(settings: Settings, workspace_id: UUID) -> None:
@@ -45,6 +47,9 @@ async def wipe_workspace(settings: Settings, workspace_id: UUID) -> None:
         ) as projects:
             await projects.clear()
             await projects.commit()
+        async with SqlWorkshopUnitOfWork(sessions, WorkshopWorkspaceId(workspace_id)) as workshop:
+            await workshop.items.remove_all()
+            await workshop.commit()
         async with SqlInventoryUnitOfWork(sessions, InventoryWorkspaceId(workspace_id)) as stock:
             await stock.clear()
             await stock.commit()

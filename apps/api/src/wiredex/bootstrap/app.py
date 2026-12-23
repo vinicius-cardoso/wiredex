@@ -19,6 +19,7 @@ from wiredex.bootstrap.projects import projects_use_cases
 from wiredex.bootstrap.search import search_use_cases
 from wiredex.bootstrap.settings import Settings
 from wiredex.bootstrap.trash import trash_use_cases
+from wiredex.bootstrap.workshop import workshop_use_cases
 from wiredex.catalog.api.router import CurrentWorkspaceDependency
 from wiredex.catalog.api.router import create_router as create_catalog_router
 from wiredex.catalog.domain.values import WorkspaceId
@@ -56,6 +57,9 @@ from wiredex.system.infrastructure.sql_database_probe import SqlDatabaseProbe
 from wiredex.trash.api.router import CurrentWorkspaceDependency as TrashWorkspaceDependency
 from wiredex.trash.api.router import create_router as create_trash_router
 from wiredex.trash.domain.values import WorkspaceId as TrashWorkspaceId
+from wiredex.workshop.api.router import CurrentWorkspaceDependency as WorkshopWorkspaceDependency
+from wiredex.workshop.api.router import create_router as create_workshop_router
+from wiredex.workshop.domain.item import WorkspaceId as WorkshopWorkspaceId
 
 API_PREFIX = "/api"
 
@@ -106,6 +110,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     preferences = preferences_use_cases(session_factory)
     app.include_router(
         create_preferences_router(preferences, _preferences_workspace(auth)), prefix=API_PREFIX
+    )
+    workshop = workshop_use_cases(session_factory)
+    app.include_router(
+        create_workshop_router(workshop, _workshop_workspace(auth)), prefix=API_PREFIX
     )
     search = search_use_cases(session_factory)
     app.include_router(create_search_router(search, _search_workspace(auth)), prefix=API_PREFIX)
@@ -216,6 +224,16 @@ def _preferences_workspace(auth: SessionUseCases) -> PreferencesWorkspaceDepende
     async def current_workspace(request: Request) -> PreferencesWorkspaceId:
         current = await _signed_in(auth, request)
         return PreferencesWorkspaceId(current.workspace_id)
+
+    return current_workspace
+
+
+def _workshop_workspace(auth: SessionUseCases) -> WorkshopWorkspaceDependency:
+    """The same closure the catalog router gets, typed for the workshop's own `WorkspaceId`."""
+
+    async def current_workspace(request: Request) -> WorkshopWorkspaceId:
+        current = await _signed_in(auth, request)
+        return WorkshopWorkspaceId(current.workspace_id)
 
     return current_workspace
 
