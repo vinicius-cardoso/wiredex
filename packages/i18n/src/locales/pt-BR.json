@@ -28,7 +28,24 @@
       "boards": "Placas",
       "projects": "Projetos",
       "firmware": "Firmware",
-      "locations": "Locais"
+      "locations": "Locais",
+      "tools": "Ferramentas",
+      "supplies": "Insumos",
+      "machines": "Máquinas",
+      "details": {
+        "parts_one": "em {{count}} categoria",
+        "parts_other": "em {{count}} categorias",
+        "projects_one": "{{count}} montado",
+        "projects_other": "{{count}} montados",
+        "firmware_one": "{{count}} sem versão lançada",
+        "firmware_other": "{{count}} sem versão lançada",
+        "tools_one": "{{count}} na empresa",
+        "tools_other": "{{count}} na empresa",
+        "machines_one": "{{count}} na empresa",
+        "machines_other": "{{count}} na empresa",
+        "supplies_one": "{{count}} acabou",
+        "supplies_other": "{{count}} acabaram"
+      }
     },
     "tiedUp": {
       "title": "Presas em montagens",
