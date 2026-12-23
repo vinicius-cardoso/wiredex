@@ -1,0 +1,20 @@
+{
+  "name": "wiredex",
+  "version": "0.1.0",
+  "description": "Register parts and boards in Wiredex from photos, voice notes and videos.",
+  "license": "GPL-3.0-only",
+  "mcpServers": {
+    "wiredex": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--quiet",
+        "--frozen",
+        "--no-dev",
+        "--project",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "wiredex-mcp"
+      ]
+    }
+  }
+}
