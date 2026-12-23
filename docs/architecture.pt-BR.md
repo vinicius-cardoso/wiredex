@@ -65,6 +65,7 @@ flowchart TB
   INV[inventory<br/>locais · lotes · unidades · livro-razão]
   PRJ[projects<br/>projetos · revisões · lista de materiais · netlist]
   FW[firmware<br/>firmware · versões · gravações]
+  WS[workshop<br/>ferramentas · insumos · máquinas]
   FIL[files<br/>anexos · armazenamento]
   subgraph across["v0.8 · sobre catalog, inventory, projects e firmware"]
     TR[trash<br/>listar · restaurar · excluir de vez]
@@ -76,6 +77,7 @@ flowchart TB
   PRJ -- reserva / consome / devolve --> INV
   PRJ -- lê pinagens, valida a netlist --> CAT
   INV -- a peça existe? · a entrada define peças --> CAT
+  WS -- o local existe? --> INV
   FW -- gravado na unidade --> INV
   FW -- roda na revisão --> PRJ
   CAT -- datasheets, imagens --> FIL
@@ -91,6 +93,7 @@ flowchart TB
 | **inventory** | Árvore de locais, StockLot, Unit, StockMovement, StockBalance | `0 ≤ reserved ≤ on_hand`, e o livro-razão é só de acréscimo |
 | **projects**  | Project, Revision, BomLine, Net, PinRef                     | Os efeitos no estoque seguem apenas a máquina de estados da revisão |
 | **firmware**  | Firmware, FirmwareVersion, SourceFile, Flash                | Versões lançadas são imutáveis                              |
+| **workshop**  | Item: uma ferramenta, um insumo ou uma máquina               | Nunca é uma peça: nada reserva um item, e só um insumo é consumido |
 | **files**     | Attachment (endereçado por conteúdo, por SHA-256)           | Os mesmos bytes são guardados uma vez só; uma versão de firmware só guarda builds |
 | **trash**     | TrashedItem, uma página numerada sobre quatro tipos; sem tabela | Um registro na lixeira está ausente em todo lugar e volta inteiro ([ADR 0014](adr/0014-soft-delete-and-trash.md)) |
 | **history**   | Change, RowChange (`history_changes`, `history_entries`)     | Só o trigger do banco escreve uma mudança; o papel da API nunca edita uma ([ADR 0015](adr/0015-history-by-triggers.md)) |

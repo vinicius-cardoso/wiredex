@@ -65,6 +65,7 @@ flowchart TB
   INV[inventory<br/>locations · lots · units · ledger]
   PRJ[projects<br/>projects · revisions · BOM · netlist]
   FW[firmware<br/>firmware · versions · flashes]
+  WS[workshop<br/>tools · supplies · machines]
   FIL[files<br/>attachments · storage]
   subgraph across["v0.8 · across catalog, inventory, projects and firmware"]
     TR[trash<br/>list · restore · delete for good]
@@ -76,6 +77,7 @@ flowchart TB
   PRJ -- reserve / consume / return --> INV
   PRJ -- read pinouts, validate netlist --> CAT
   INV -- part exists? · intake defines parts --> CAT
+  WS -- location exists? --> INV
   FW -- flashed on unit --> INV
   FW -- runs on revision --> PRJ
   CAT -- datasheets, images --> FIL
@@ -91,6 +93,7 @@ flowchart TB
 | **inventory** | Location tree, StockLot, Unit, StockMovement, StockBalance  | `0 ≤ reserved ≤ on_hand`, and the ledger is append-only     |
 | **projects**  | Project, Revision, BomLine, Net, PinRef                     | Stock effects follow the revision state machine only        |
 | **firmware**  | Firmware, FirmwareVersion, SourceFile, Flash                | Released versions are immutable                             |
+| **workshop**  | Item: a tool, a supply or a machine                           | Never a part: nothing reserves one, and only a supply is used up |
 | **files**     | Attachment (content-addressed by SHA-256)                   | The same bytes are stored once; a firmware version holds builds only |
 | **trash**     | TrashedItem, one numbered page over four kinds; no table     | A record in the trash is absent everywhere and comes back whole ([ADR 0014](adr/0014-soft-delete-and-trash.md)) |
 | **history**   | Change, RowChange (`history_changes`, `history_entries`)     | Only the database's trigger writes a change; the API's role never edits one ([ADR 0015](adr/0015-history-by-triggers.md)) |

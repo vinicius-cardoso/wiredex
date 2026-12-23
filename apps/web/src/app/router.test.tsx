@@ -74,7 +74,7 @@ describe("app routes", () => {
     expect(within(nav).getByRole("link", { name: "Boards" })).toHaveAttribute("href", "/units");
   });
 
-  it("offers Projects in the navigation, after Boards", async () => {
+  it("offers the workshop tabs and Projects in the navigation, after Boards", async () => {
     respondAsLoggedIn();
     respondWithProjects([]);
     respondWithProjectTags([]);
@@ -84,7 +84,12 @@ describe("app routes", () => {
     const links = within(nav)
       .getAllByRole("link")
       .map((link) => link.textContent);
-    expect(links.indexOf("Projects")).toBe(links.indexOf("Boards") + 1);
+    expect(links.slice(links.indexOf("Boards") + 1, links.indexOf("Boards") + 5)).toEqual([
+      "Tools",
+      "Supplies",
+      "Machines",
+      "Projects",
+    ]);
     expect(within(nav).getByRole("link", { name: "Projects" })).toHaveAttribute(
       "href",
       "/projects",

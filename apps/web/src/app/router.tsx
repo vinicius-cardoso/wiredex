@@ -37,6 +37,10 @@ import { validateProjectSearch } from "../features/projects/projects";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { TrashPage } from "../features/trash/TrashPage";
 import { validateTrashSearch } from "../features/trash/trash";
+import { ItemPage } from "../features/workshop/ItemPage";
+import { NewItemPage } from "../features/workshop/NewItemPage";
+import { SectionPage } from "../features/workshop/SectionPage";
+import { isSectionSlug } from "../features/workshop/workshop";
 import { AppLayout } from "./AppLayout";
 import { ErrorPage } from "./ErrorPage";
 import { NotFoundPage } from "./NotFoundPage";
@@ -261,6 +265,41 @@ const firmwareCompareRoute = createRoute({
   component: FirmwareCompareRoute,
 });
 
+/** The workshop's tabs share their pages: tools, supplies and machines, by the slug. */
+function SectionRoute() {
+  const { section } = sectionRoute.useParams();
+  // Keyed, so a filter typed in one tab doesn't follow to the next.
+  return isSectionSlug(section) ? <SectionPage key={section} slug={section} /> : <NotFoundPage />;
+}
+
+const sectionRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: "/workshop/$section",
+  component: SectionRoute,
+});
+
+function NewItemRoute() {
+  const { section } = newItemRoute.useParams();
+  return isSectionSlug(section) ? <NewItemPage slug={section} /> : <NotFoundPage />;
+}
+
+const newItemRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: "/workshop/$section/new",
+  component: NewItemRoute,
+});
+
+function ItemRoute() {
+  const { section, itemId } = itemRoute.useParams();
+  return isSectionSlug(section) ? <ItemPage slug={section} itemId={itemId} /> : <NotFoundPage />;
+}
+
+const itemRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: "/workshop/$section/$itemId",
+  component: ItemRoute,
+});
+
 const activityRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/activity",
@@ -292,6 +331,9 @@ const routeTree = rootRoute.addChildren([
     importRoute,
     unitsRoute,
     unitRoute,
+    sectionRoute,
+    newItemRoute,
+    itemRoute,
     projectsRoute,
     newProjectRoute,
     projectRoute,

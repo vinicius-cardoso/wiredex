@@ -8,10 +8,13 @@ import { api } from "../../shared/api/client";
 import { refreshAfterWrite } from "../../shared/api/refresh";
 
 /**
- * What an attachment belongs to: a part's files, a project's photos or a revision's files
- * (08's design decision 12). The web builds the subject from it and never takes one apart.
+ * What an attachment belongs to: a part's files, a project's photos, a revision's files
+ * (08's design decision 12) or the photos and manuals of a tool, a supply or a machine. The web builds the subject from it and never takes one apart.
  */
-export type AttachmentOwner = { kind: "part" | "project" | "revision"; id: string };
+export type AttachmentOwner = {
+  kind: "part" | "project" | "revision" | "workshop_item";
+  id: string;
+};
 
 /** The `part:<uuid>` string the API parses from and echoes back. */
 export function subjectOf(owner: AttachmentOwner): string {

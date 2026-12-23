@@ -98,6 +98,8 @@ import type {
   UnitResponse,
   VersionChange,
   VersionSummary,
+  WorkshopItem,
+  WorkshopItemRequest,
 } from "@wiredex/api-client";
 import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
@@ -113,6 +115,66 @@ export const server = setupServer(
   http.get("*/api/catalog/reorder", () => HttpResponse.json(aReorderList())),
   http.get("*/api/preferences", () => HttpResponse.json(somePreferences())),
 );
+
+/** A tool the workshop holds, with whatever a test overrides. */
+export function aWorkshopItem(overrides: Partial<WorkshopItem> = {}): WorkshopItem {
+  return {
+    id: "0199dddd-0000-7000-8000-000000000001",
+    section: "tool",
+    name: "Pliers",
+    brand: null,
+    model: null,
+    quantity: 1,
+    location_id: null,
+    access: "owned",
+    notes: null,
+    created_at: "2026-12-23T12:00:00Z",
+    updated_at: "2026-12-23T12:00:00Z",
+    ...overrides,
+  };
+}
+
+/** A workshop that keeps what it is sent; the array holds the items as they stand. */
+export function respondWithWorkshop(items: WorkshopItem[]): WorkshopItem[] {
+  const missing = () => HttpResponse.json({ detail: "that item doesn't exist" }, { status: 404 });
+  const at = (id: unknown) => items.findIndex((item) => item.id === id);
+  server.use(
+    http.get("*/api/workshop/items", ({ request }) => {
+      const section = new URL(request.url).searchParams.get("section");
+      return HttpResponse.json(items.filter((item) => !section || item.section === section));
+    }),
+    http.post("*/api/workshop/items", async ({ request }) => {
+      const added = aWorkshopItem({
+        ...((await request.json()) as WorkshopItemRequest),
+        id: "0199dddd-0000-7000-8000-0000000000ff",
+      });
+      items.push(added);
+      return HttpResponse.json(added, { status: 201 });
+    }),
+    http.get("*/api/workshop/items/:id", ({ params }) => {
+      const item = items[at(params.id)];
+      return item ? HttpResponse.json(item) : missing();
+    }),
+    http.put("*/api/workshop/items/:id", async ({ params, request }) => {
+      const item = items[at(params.id)];
+      if (!item) return missing();
+      Object.assign(item, (await request.json()) as WorkshopItemRequest);
+      return HttpResponse.json(item);
+    }),
+    http.post("*/api/workshop/items/:id/count", async ({ params, request }) => {
+      const item = items[at(params.id)];
+      if (!item) return missing();
+      item.quantity += ((await request.json()) as { change: number }).change;
+      return HttpResponse.json(item);
+    }),
+    http.delete("*/api/workshop/items/:id", ({ params }) => {
+      if (at(params.id) < 0) return missing();
+      items.splice(at(params.id), 1);
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  return items;
+}
 
 export function aReorderList(overrides: Partial<ReorderList> = {}): ReorderList {
   return { basis: "free", items: [], ...overrides };
